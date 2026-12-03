@@ -8,6 +8,8 @@ summary: A mobile proof of concept for verifying bicycle ownership, transferring
 stack: [Flutter, Go, PostgreSQL]
 theme: coral
 links:
+  - label: View source on GitHub
+    href: https://github.com/raghavtalwar7/software-architecture
   - label: View LinkedIn project
     href: https://www.linkedin.com/in/raghavtalwar7/
 ---

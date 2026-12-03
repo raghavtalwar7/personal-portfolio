@@ -10,6 +10,8 @@ theme: lime
 links:
   - label: Read the thesis
     href: https://repository.tudelft.nl/file/File_880dffbe-13ad-4007-b4ad-34cc42ba554d?preview=1
+  - label: Thesis code on Zenodo
+    href: https://zenodo.org/records/20571314
 ---
 
 ## The problem
