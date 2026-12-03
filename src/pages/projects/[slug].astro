@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+<Base title={`${data.title} — Raghav Talwar`} description={data.summary}>
+  <main class:list={['shell', 'case-page', data.theme]} id="main">
+    <a class="back-link" href="/#projects">All projects</a>
+    <header class="case-heading">
+      <p class="project-meta">{data.category} <span>{data.year}</span></p>
+      <h1>{data.title}<span>.</span></h1>
+      <p>{data.summary}</p>
+      <ul class="tags" aria-label="Technologies and methods">{data.stack.map(item => <li>{item}</li>)}</ul>
+      <div class="actions">{data.links.map(({ href, label }, index) => <a class:list={['button', index === 0 ? 'primary' : 'secondary']} href={href}>{label}</a>)}</div>
+    </header>
+    <ProjectVisual project={project} />
+    <div class="case-content"><Content /></div>
+    <div class="next-project"><p>Next project</p><a href={`/projects/${next.id}/`}>{next.data.title}</a></div>
+  </main>
+</Base>
