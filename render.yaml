@@ -2,9 +2,12 @@ services:
   - type: web
     name: raghav-portfolio
     runtime: static
+    branch: main
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_VERSION
         value: "24"
+      - key: PORTFOLIO_SITE_URL
+        value: https://raghav-portfolio-i0ol.onrender.com
