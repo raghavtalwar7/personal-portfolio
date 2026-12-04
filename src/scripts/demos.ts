@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 document.querySelectorAll<HTMLElement>('[data-repair]').forEach((demo) => {
   const button = demo.querySelector<HTMLButtonElement>('[data-go]')!;
@@ -10,16 +10,12 @@ document.querySelectorAll<HTMLElement>('[data-repair]').forEach((demo) => {
     new: { next: 'fixed', button: 'Start over', verdict: 'Build passing again' },
     fixed: { next: 'old', button: 'Upgrade the library', verdict: 'Build passing' },
   } as const;
-  button.addEventListener('click', () => {
-    const now = steps[demo.dataset.state as keyof typeof steps];
-    demo.dataset.state = now.next;
-    button.textContent = now.button;
-    verdict.textContent = now.verdict;
+  const renderLines = (state: keyof typeof steps) => {
     demo.querySelectorAll<HTMLElement>('.swap').forEach((line, i) => {
       lineTweens.get(line)?.kill();
       lineTweens.delete(line);
-      const text = line.dataset[now.next]!;
-      if (still || line.textContent === text) { line.textContent = text; return; }
+      const text = line.dataset[state]!;
+      if (reducedMotion.matches || line.textContent === text) { line.textContent = text; return; }
       const t = { n: 0 };
       const tween = gsap.to(t, {
         n: text.length,
@@ -31,7 +27,20 @@ document.querySelectorAll<HTMLElement>('[data-repair]').forEach((demo) => {
       });
       lineTweens.set(line, tween);
     });
-    if (!still && now.next === 'new') gsap.fromTo(demo, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .2)' });
+  };
+  reducedMotion.addEventListener('change', (event) => {
+    if (!event.matches) return;
+    gsap.killTweensOf(demo);
+    gsap.set(demo, { clearProps: 'transform' });
+    renderLines(demo.dataset.state as keyof typeof steps);
+  });
+  button.addEventListener('click', () => {
+    const now = steps[demo.dataset.state as keyof typeof steps];
+    demo.dataset.state = now.next;
+    button.textContent = now.button;
+    verdict.textContent = now.verdict;
+    renderLines(now.next);
+    if (!reducedMotion.matches && now.next === 'new') gsap.fromTo(demo, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .2)' });
   });
 });
 
@@ -60,7 +69,7 @@ document.querySelectorAll<HTMLElement>('[data-bike]').forEach((demo) => {
   demo.querySelector('[data-transfer]')!.addEventListener('click', () => {
     if (flagged) {
       verdict.textContent = 'Transfer blocked: this bike is reported stolen';
-      if (!still) gsap.fromTo(verdict, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .2)' });
+      if (!reducedMotion.matches) gsap.fromTo(verdict, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .2)' });
       return;
     }
     owner = 1 - owner;
@@ -73,6 +82,11 @@ document.querySelectorAll<HTMLElement>('[data-bike]').forEach((demo) => {
     stolen.setAttribute('aria-pressed', String(flagged));
     stolen.textContent = flagged ? 'Mark recovered' : 'Report stolen';
     verdict.textContent = flagged ? `Stolen: registered to ${name()}` : `${name()} is the registered owner`;
+  });
+  reducedMotion.addEventListener('change', (event) => {
+    if (!event.matches) return;
+    gsap.killTweensOf(verdict);
+    gsap.set(verdict, { clearProps: 'transform' });
   });
 });
 
