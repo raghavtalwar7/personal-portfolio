@@ -2,7 +2,8 @@ const root = document.querySelector<HTMLElement>('.cluster');
 if (root) {
   const canvas = root.querySelector('canvas')!;
   const ctx = canvas.getContext('2d')!;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let still = reducedMotion.matches;
   const ready = root.querySelector<HTMLElement>('[data-ready]')!;
   const healedText = root.querySelector<HTMLElement>('[data-healed]')!;
   const colors = ['#ffd23f', '#ff6fae', '#3ee6b0'];
@@ -115,13 +116,19 @@ if (root) {
   }
 
   let last = 0;
+  let drainTimer = 0;
   function tick(t: number) {
     frame = 0;
     now += last ? Math.min(t - last, 40) : 16; last = t;
     step(); draw(); wake();
   }
   function wake() {
-    if (still) { schedule(); step(); pods.forEach((p) => { Object.assign(p, place(p.node, p.slot)); p.s = 1; }); draw(); return; }
+    if (still) {
+      schedule();
+      pods.forEach((p) => Object.assign(p, place(p.node, p.slot), { vx: 0, vy: 0, s: 1, vs: 0 }));
+      draw();
+      return;
+    }
     if (!paused && visible && !frame) frame = requestAnimationFrame(tick);
     else if (paused) draw();
     if (paused || !visible) last = 0;
@@ -150,7 +157,7 @@ if (root) {
       const spot = freeSlot(drained);
       if (spot) { Object.assign(p, spot); healed++; }
     });
-    if (still) setTimeout(() => { drained = -1; draw(); }, 2500);
+    if (still) drainTimer = window.setTimeout(() => { drained = -1; draw(); }, 2500);
     report(); wake();
   });
   const pauseButton = root.querySelector<HTMLButtonElement>('[data-pause]')!;
@@ -158,6 +165,17 @@ if (root) {
   pauseButton.addEventListener('click', () => {
     paused = !paused; pauseButton.textContent = paused ? 'Play' : 'Pause'; pauseButton.setAttribute('aria-pressed', String(paused));
     cancelAnimationFrame(frame); frame = 0; last = 0; wake();
+  });
+  reducedMotion.addEventListener('change', (event) => {
+    still = event.matches;
+    pauseButton.hidden = still;
+    cancelAnimationFrame(frame); frame = 0; last = 0;
+    clearTimeout(drainTimer);
+    if (still) {
+      bits.length = 0;
+      drained = -1;
+    }
+    wake();
   });
   new ResizeObserver(fit).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) { cancelAnimationFrame(frame); frame = 0; last = 0; } else wake(); }).observe(canvas);
