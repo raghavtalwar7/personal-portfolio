@@ -11,6 +11,8 @@ const commands = [
   { label: 'Projects', href: '/#projects' },
   { label: 'Experience', href: '/#experience' },
   { label: 'Education', href: '/#education' },
+  ...(profile.awards.length ? [{ label: 'Awards', href: '/#awards' }] : []),
+  ...(profile.certifications.length ? [{ label: 'Certifications', href: '/#certifications' }] : []),
   { label: 'Contact', href: '/#contact' },
   ...projects.map((p) => ({ label: p.data.title, href: `/projects/${p.id}/` })),
   { label: 'GitHub', href: profile.github },

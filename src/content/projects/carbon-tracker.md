@@ -24,6 +24,8 @@ The environmental cost of an AI conversation is usually invisible to the person 
 
 The extension observes new messages in the browser and approximates token counts from their text. It applies assumptions about energy per token and grid carbon intensity to estimate emissions, then displays the running totals and everyday comparisons. The calculation runs locally. The result is a model-based estimate that depends on those assumptions.
 
+For the research study, we collected usage data separately. I built a pipeline to measure token usage, estimate session energy use, and calculate costs, then compared those metrics with real-world benchmarks and reported the findings in the project paper.
+
 ## My contribution
 
 I co-authored the course paper with Konrad Barbers, Peiyan Liu, and Shalakhka R S, shared the launch, and maintain the public repository under my GitHub account. The extension is available on the Chrome Web Store.

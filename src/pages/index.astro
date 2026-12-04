@@ -31,19 +31,19 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
     </div></div>
 
     <section class="shell section" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Things I've built, ready to poke</h2>
+      <h2 id="projects-title">Things I've built</h2>
       <div class="stages">
         {projects.map((project, i) => (
           <article class={`stage ${project.data.theme}`} style={`--i:${i}`}>
-            <div class="stage-card">
+            <div class:list={['stage-card', { 'stage-card-text': !project.data.demo }]}>
               <div class="stage-copy">
-                <p class="meta">{project.data.category}, {project.data.year}</p>
+                <p class="meta">{[project.data.category, project.data.year].filter(Boolean).join(', ')}</p>
                 <h3>{project.data.title}</h3>
                 <p>{project.data.summary}</p>
-                <ul class="tags">{project.data.stack.map((s) => <li>{s}</li>)}</ul>
+                {project.data.stack.length > 0 && <ul class="tags">{project.data.stack.map((s) => <li>{s}</li>)}</ul>}
                 <a class="button dark magnetic" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
               </div>
-              <Demo theme={project.data.theme} />
+              {project.data.demo && <Demo theme={project.data.theme} />}
             </div>
           </article>
         ))}
@@ -75,12 +75,40 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
           <p class="meta">{item.period}</p>
           <h3>{item.degree}</h3>
           <p class="school-name">{item.school}</p>
-          <p>{item.summary}</p>
-          <p class="highlight">{item.highlight}</p>
+          {item.location && <p>{item.location}</p>}
+          {item.summary && <p>{item.summary}</p>}
+          {item.highlight && <p class="highlight">{item.highlight}</p>}
           {item.link && <a class="button dark magnetic" href={item.link}>Read the thesis</a>}
         </article>
       ))}
     </section>
+
+    {profile.awards.length > 0 && (
+      <section class="shell section" id="awards" aria-labelledby="awards-title">
+        <h2 id="awards-title">Awards</h2>
+        {profile.awards.map((award) => (
+          <article class="school">
+            {award.period && <p class="meta">{award.period}</p>}
+            <h3>{award.title}</h3>
+            {award.issuer && <p class="school-name">{award.issuer}</p>}
+            {award.distinction && <p class="highlight">{award.distinction}</p>}
+          </article>
+        ))}
+      </section>
+    )}
+
+    {profile.certifications.length > 0 && (
+      <section class="shell section" id="certifications" aria-labelledby="certifications-title">
+        <h2 id="certifications-title">Certifications</h2>
+        {profile.certifications.map((certification) => (
+          <article class="school">
+            <p class="meta">{certification.period}</p>
+            <h3>{certification.title}</h3>
+            <p class="school-name">{certification.issuer}</p>
+          </article>
+        ))}
+      </section>
+    )}
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="shell">
