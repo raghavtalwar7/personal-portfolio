@@ -47,7 +47,7 @@ const commands = [
         <a href="/#education">Education</a>
         <a href="/#contact">Contact</a>
       </nav>
-      <button class="dock-search" type="button" data-open-palette aria-label="Search the site">⌘K</button>
+      <button class="dock-search" type="button" data-open-palette aria-label="Search the site">Search</button>
     </header>
     <slot />
     <footer class="shell site-footer">
@@ -55,7 +55,10 @@ const commands = [
       <a href="#main">Back to top</a>
     </footer>
     <dialog class="palette" aria-label="Search the site">
-      <input type="text" placeholder="Jump to…" aria-label="Filter destinations" autocomplete="off" />
+      <div class="palette-controls">
+        <input type="text" placeholder="Jump to…" aria-label="Filter destinations" autocomplete="off" />
+        <form method="dialog"><button type="submit">Close</button></form>
+      </div>
       <ul>{commands.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
     </dialog>
     <script>import '../scripts/site';</script>
