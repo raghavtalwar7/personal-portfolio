@@ -18,15 +18,15 @@ const { Content } = await render(project);
     <header class="case-head">
       <div class="shell narrow">
         <a class="text-link" href="/#projects">All projects</a>
-        <p class="meta">{data.category}, {data.year}</p>
+        <p class="meta">{[data.category, data.year].filter(Boolean).join(', ')}</p>
         <h1>{data.title}</h1>
         <p class="lede">{data.summary}</p>
-        <ul class="tags">{data.stack.map((s) => <li>{s}</li>)}</ul>
-        <div class="actions">{data.links.map(({ href, label }, i) => <a class={`button magnetic ${i ? 'outline' : 'dark'}`} href={href}>{label}</a>)}</div>
+        {data.stack.length > 0 && <ul class="tags">{data.stack.map((s) => <li>{s}</li>)}</ul>}
+        {data.links.length > 0 && <div class="actions">{data.links.map(({ href, label }, i) => <a class={`button magnetic ${i ? 'outline' : 'dark'}`} href={href}>{label}</a>)}</div>}
       </div>
     </header>
-    <div class="shell narrow case-demo"><Demo theme={data.theme} /></div>
-    {data.theme === 'blue' && (
+    {data.demo && <div class="shell narrow case-demo"><Demo theme={data.theme} /></div>}
+    {data.demo && data.theme === 'blue' && (
       <figure class="shell narrow shot"><img class="tilt" src="/images/carbon-tracker.png" width="805" height="501" loading="lazy" alt="The Carbon Tracker extension displaying estimated emissions beside a ChatGPT conversation" /><figcaption>Screenshot from the project paper</figcaption></figure>
     )}
     <div class="shell case-content"><Content /></div>

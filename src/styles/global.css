@@ -73,6 +73,8 @@ button { cursor: pointer; }
 
 .stages { display: grid; gap: 40px; margin-top: 54px; }
 .stage-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 3vw, 44px); padding: clamp(20px, 3.5vw, 48px); border-radius: 32px; background: var(--accent); min-height: 580px; transform-origin: 50% 0; box-shadow: 0 -8px 40px #12164a22; }
+.stage-card-text { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.stage-card-text .stage-copy { max-width: 62ch; }
 .lime { --accent: var(--mint); } .sun { --accent: var(--sun); } .blue { --accent: #a9c4ff; } .coral { --accent: var(--pink); }
 @media (min-width: 900px) and (min-height: 760px) { .stage { position: sticky; top: calc(40px + var(--i) * 22px); } }
 .stage-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; }
