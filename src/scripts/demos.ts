@@ -4,6 +4,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll<HTMLElement>('[data-repair]').forEach((demo) => {
   const button = demo.querySelector<HTMLButtonElement>('[data-go]')!;
   const verdict = demo.querySelector<HTMLElement>('.verdict')!;
+  const lineTweens = new WeakMap<HTMLElement, gsap.core.Tween>();
   const steps = {
     old: { next: 'new', button: 'Repair the code', verdict: 'Build broken: the API moved' },
     new: { next: 'fixed', button: 'Start over', verdict: 'Build passing again' },
@@ -15,10 +16,20 @@ document.querySelectorAll<HTMLElement>('[data-repair]').forEach((demo) => {
     button.textContent = now.button;
     verdict.textContent = now.verdict;
     demo.querySelectorAll<HTMLElement>('.swap').forEach((line, i) => {
+      lineTweens.get(line)?.kill();
+      lineTweens.delete(line);
       const text = line.dataset[now.next]!;
       if (still || line.textContent === text) { line.textContent = text; return; }
       const t = { n: 0 };
-      gsap.to(t, { n: text.length, duration: 0.5, delay: i * 0.1, ease: 'none', onUpdate: () => { line.textContent = text.slice(0, Math.round(t.n)) + (t.n < text.length ? '▌' : ''); } });
+      const tween = gsap.to(t, {
+        n: text.length,
+        duration: 0.5,
+        delay: i * 0.1,
+        ease: 'none',
+        onUpdate: () => { line.textContent = text.slice(0, Math.round(t.n)) + (t.n < text.length ? '▌' : ''); },
+        onComplete: () => { lineTweens.delete(line); },
+      });
+      lineTweens.set(line, tween);
     });
     if (!still && now.next === 'new') gsap.fromTo(demo, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .2)' });
   });
