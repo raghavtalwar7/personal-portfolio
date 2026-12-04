@@ -12,7 +12,7 @@ const projects = defineCollection({
     year: z.string(),
     summary: z.string(),
     stack: z.array(z.string()),
-    theme: z.enum(['lime', 'blue', 'coral']),
+    theme: z.enum(['lime', 'sun', 'blue', 'coral']),
     links: z.array(z.object({ label: z.string(), href: z.url() })),
   }),
 });
@@ -26,6 +26,14 @@ const profile = defineCollection({
     email: z.email(),
     github: z.url(),
     linkedin: z.url(),
+    education: z.array(z.object({
+      school: z.string(),
+      degree: z.string(),
+      period: z.string(),
+      summary: z.string(),
+      highlight: z.string(),
+      link: z.url().optional(),
+    })),
     experience: z.array(z.object({
       organization: z.string(),
       role: z.string(),

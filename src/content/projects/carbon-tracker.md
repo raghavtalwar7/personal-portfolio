@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 3
 title: ChatGPT Carbon Tracker
 short: Carbon tracker
 category: Sustainable software · Browser extension

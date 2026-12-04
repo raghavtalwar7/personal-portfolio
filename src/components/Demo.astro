@@ -1,0 +1,61 @@
+---
+const { theme } = Astro.props;
+---
+{theme === 'lime' && (
+  <div class="demo repair" data-repair data-state="old">
+    <p class="demo-title">Break an upgrade, then repair it</p>
+    <pre aria-live="polite"><code><span class="ln">// illustrative example</span>
+<span class="ln swap" data-old="lib: 1.4.0" data-new="lib: 2.0.0" data-fixed="lib: 2.0.0">lib: 1.4.0</span>
+<span class="ln swap hit" data-old="import lib.Client;" data-new="import lib.Client;" data-fixed="import lib.http.Client;">import lib.Client;</span>
+<span class="ln swap hit" data-old="client.send(body);" data-new="client.send(body);" data-fixed="client.send(Request.of(body));">client.send(body);</span></code></pre>
+    <p class="verdict" role="status">Build passing</p>
+    <div class="demo-actions"><button type="button" data-go>Upgrade the library</button></div>
+    <dl class="scores">
+      <div style="--v:73.6"><dt>With dependency sources</dt><dd>73.6%</dd></div>
+      <div style="--v:35"><dt>Without them</dt><dd>35.0%</dd></div>
+      <div style="--v:23"><dt>Prior published approach</dt><dd>23.0%</dd></div>
+    </dl>
+    <p class="demo-note">Test-suite pass rates on the BuMP benchmark, from the thesis.</p>
+  </div>
+)}
+{theme === 'sun' && (
+  <div class="demo scam" data-scam>
+    <p class="demo-title">Is this message a scam?</p>
+    <div class="demo-actions samples">
+      <button type="button" data-sample="India Post: your parcel is on hold. Pay ₹49 for redelivery today at http://indiapost-redeliver.top">Parcel fee</button>
+      <button type="button" data-sample="PhonePe: approve the UPI collect request now to receive your cashback.">Cashback</button>
+      <button type="button" data-sample="Running ten minutes late, see you at the station.">A friend</button>
+    </div>
+    <textarea rows="3" aria-label="Message to check">India Post: your parcel is on hold. Pay ₹49 for redelivery today at http://indiapost-redeliver.top</textarea>
+    <div class="meter" aria-hidden="true"><span></span></div>
+    <p class="verdict" role="status"></p>
+    <ul class="reasons"></ul>
+    <p class="demo-note">A tiny keyword version that runs in your browser. The <a href="https://second-look-1lk5.onrender.com">live Second Look app</a> uses fuller rules and AI.</p>
+  </div>
+)}
+{theme === 'blue' && (
+  <div class="demo carbon" data-carbon>
+    <p class="demo-title">Type, and watch the estimate move</p>
+    <textarea rows="3" aria-label="Message to estimate">Can you explain how Kubernetes schedules a pod?</textarea>
+    <div class="orb" aria-hidden="true"><span></span></div>
+    <dl class="readout">
+      <div><dt>Tokens</dt><dd data-tokens>0</dd></div>
+      <div><dt>Energy, Wh</dt><dd data-energy>0</dd></div>
+      <div><dt>CO₂e, grams</dt><dd data-co2>0</dd></div>
+    </dl>
+    <p class="demo-note">Uses the extension's constants: 0.003 Wh per token and 0.475 g CO₂e per Wh. A model-based estimate of your text only.</p>
+  </div>
+)}
+{theme === 'coral' && (
+  <div class="demo bike" data-bike>
+    <p class="demo-title">Hand over a bike</p>
+    <div class="road">
+      <span class="rider">Alex</span><span class="rider">Sam</span>
+      <svg viewBox="-4 -4 72 50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="wheel"><circle cx="13" cy="29" r="11"/><path d="M13 18v22M2 29h22"/></g><g class="wheel"><circle cx="51" cy="29" r="11"/><path d="M51 18v22M40 29h22"/></g><path d="m13 29 10-17 10 17H13m20 0 12-17H23m28 17-8-24h8M18 12h10"/></svg>
+    </div>
+    <p class="verdict" role="status">Alex is the registered owner</p>
+    <div class="demo-actions"><button type="button" data-transfer>Transfer ownership</button><button type="button" data-stolen aria-pressed="false">Report stolen</button></div>
+    <p class="demo-note">A concept sketch of the BiCycure flow with made-up riders.</p>
+  </div>
+)}
+<script>import '../scripts/demos';</script>
