@@ -9,15 +9,15 @@ experience:
   - organization: ING
     role: Engineer III · Platform Engineering
     period: Sep 2026 – Present
-    summary: Operate and improve Kubernetes and OpenShift platforms, support upgrades, troubleshoot infrastructure, and use automation to improve reliability and enable secure, scalable deployments.
+    summary: I operate and improve Kubernetes and OpenShift platforms, support upgrades, and troubleshoot infrastructure. I automate platform work to improve reliability and support secure, scalable deployments.
   - organization: ING
     role: Thesis Intern · Software Engineering
     period: "2026"
-    summary: Conducted industrial thesis research on the maintenance cost of breaking Java dependency updates and evaluated LLM-assisted repair.
+    summary: For my master’s thesis, I studied the maintenance work caused by breaking Java dependency updates and evaluated how well large language models could help repair them.
   - organization: Tata Digital
     role: Senior Software Developer · Android
     period: Until 2024
-    summary: Started as an Android intern and continued in a full-time mobile engineering role, with work spanning app development and software architecture.
+    summary: I started as an Android intern and continued as a full-time mobile engineer, working on app development and software architecture.
 education:
   - school: Delft University of Technology (TU Delft)
     degree: MSc in Computer Science
