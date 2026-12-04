@@ -210,6 +210,12 @@ button { cursor: pointer; }
   .dock .dock-brand { display: none; }
   .dock a, .dock button { padding-inline: clamp(5px, 2vw, 10px); font-size: .84rem; }
 }
+@media (max-width: 380px) {
+  html { scroll-padding-bottom: 132px; }
+  .dock { max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; border-radius: 24px; }
+  .dock nav { flex-wrap: wrap; justify-content: center; }
+  .site-footer { padding-bottom: 132px; }
+}
 @media (hover: none) { .cursor { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
