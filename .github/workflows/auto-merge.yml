@@ -1,0 +1,52 @@
+name: Auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: >-
+      ${{ !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable squash auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          required_checks=$(gh api "repos/$GITHUB_REPOSITORY/branches/$BASE_REF" \
+            --jq '.protection.required_status_checks.contexts[]?')
+          if ! grep -Fxq codex-review <<< "$required_checks"; then
+            echo "Require the codex-review check on the base branch before enabling auto-merge."
+            exit 1
+          fi
+          GH_TOKEN="$AUTOMERGE_TOKEN" gh pr merge --auto --squash "$PR_URL"
+
+  codex-review:
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.sha || github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Wait for Codex code review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOMERGE_TOKEN: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.AUTOMERGE_TOKEN || '' }}
+          RESOLVE_CODEX_THREADS: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: python scripts/wait_for_codex_review.py

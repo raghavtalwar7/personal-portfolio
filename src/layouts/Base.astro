@@ -1,8 +1,22 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/space-grotesk';
+import { getCollection } from 'astro:content';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
 const { title, description } = Astro.props;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const [{ data: profile }] = await getCollection('profile');
+const commands = [
+  { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Education', href: '/#education' },
+  { label: 'Contact', href: '/#contact' },
+  ...projects.map((p) => ({ label: p.data.title, href: `/projects/${p.id}/` })),
+  { label: 'GitHub', href: profile.github },
+  { label: 'LinkedIn', href: profile.linkedin },
+  { label: 'Send an email', href: `mailto:${profile.email}` },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -15,26 +29,33 @@ const { title, description } = Astro.props;
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL('/images/share.png', Astro.site ?? Astro.url)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#100e1e" />
+    <meta name="theme-color" content="#2f3cf0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="shell header-inner">
-        <a class="brand" href="/" aria-label="Raghav Talwar home"><span class="brand-icon" aria-hidden="true">RT</span><span>Raghav Talwar</span></a>
-        <nav aria-label="Main navigation">
-          <a href="/#projects">Projects</a>
-          <a href="/#experience">Experience</a>
-          <a class="nav-contact" href="/#contact">Contact</a>
-        </nav>
-      </div>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"></div>
+    <header class="dock">
+      <a class="dock-brand" href="/" aria-label="Raghav Talwar home">RT</a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#education">Education</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <button class="dock-search" type="button" data-open-palette aria-label="Search the site">⌘K</button>
     </header>
     <slot />
     <footer class="shell site-footer">
-      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">RT</span> Raghav Talwar</a>
-      <a href="#main">Back to top ↑</a>
+      <span>Raghav Talwar</span>
+      <a href="#main">Back to top</a>
     </footer>
+    <dialog class="palette" aria-label="Search the site">
+      <input type="text" placeholder="Jump to…" aria-label="Filter destinations" autocomplete="off" />
+      <ul>{commands.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+    </dialog>
+    <script>import '../scripts/site';</script>
   </body>
 </html>

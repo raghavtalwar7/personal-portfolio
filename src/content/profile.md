@@ -18,8 +18,11 @@ experience:
     role: Senior Software Developer · Android
     period: Until 2024
     summary: Started as an Android intern and continued in a full-time mobile engineering role, with work spanning app development and software architecture.
-  - organization: TU Delft
-    role: MSc in Computer Science
+education:
+  - school: Delft University of Technology (TU Delft)
+    degree: MSc in Computer Science
     period: 2024–2026
-    summary: Graduated in Computer Science with a focus on software engineering and applications of machine learning.
+    summary: Focused on software engineering and applications of machine learning. Team projects included BiCycure and the ChatGPT Carbon Tracker.
+    highlight: "Thesis with ING: the maintenance cost of breaking Java dependency updates, and LLM-assisted repair."
+    link: https://repository.tudelft.nl/file/File_880dffbe-13ad-4007-b4ad-34cc42ba554d?preview=1
 ---

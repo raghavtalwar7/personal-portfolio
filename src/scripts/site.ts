@@ -1,0 +1,138 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T & Element>(s)] as T[];
+
+/* Command palette */
+const palette = document.querySelector<HTMLDialogElement>('.palette')!;
+const input = palette.querySelector('input')!;
+const items = $$<HTMLLIElement>('li', palette);
+let active = 0;
+const shown = () => items.filter((li) => !li.hidden);
+const mark = () => items.forEach((li) => li.classList.toggle('active', li === shown()[active]));
+const filter = () => {
+  items.forEach((li) => (li.hidden = !li.textContent!.toLowerCase().includes(input.value.toLowerCase().trim())));
+  active = 0;
+  mark();
+};
+const open = () => { if (palette.open) return; input.value = ''; filter(); palette.showModal(); };
+$$('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
+addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.open ? palette.close() : open(); }
+});
+input.addEventListener('input', filter);
+input.addEventListener('keydown', (e) => {
+  const n = shown().length;
+  if (!n) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; mark(); }
+  if (e.key === 'Enter') { e.preventDefault(); shown()[active].querySelector('a')!.click(); }
+});
+palette.addEventListener('click', (e) => { if (e.target === palette || (e.target as Element).closest('a')) palette.close(); });
+
+/* Scroll progress */
+const bar = document.querySelector<HTMLElement>('.progress')!;
+const progress = () => (bar.style.scale = `${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)} 1`);
+addEventListener('scroll', progress, { passive: true });
+progress();
+
+if (!still) {
+  /* Name: each letter swells as the pointer gets close, and ripples on arrival */
+  const name = document.querySelector<HTMLElement>('[data-kinetic]');
+  if (name) {
+    const letters = $$('.ch', name);
+    gsap.from(letters, { yPercent: 110, rotate: 12, duration: 1, ease: 'back.out(1.7)', stagger: 0.04 });
+    const state = letters.map(() => ({ w: 760 }));
+    let px = -9999, py = -9999;
+    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+    name.addEventListener('pointerdown', () => gsap.fromTo(letters, { yPercent: 0 }, { yPercent: -22, duration: 0.18, yoyo: true, repeat: 1, stagger: 0.03 }));
+    if (fine) gsap.ticker.add(() => {
+      if (scrollY > innerHeight) return;
+      const boxes = letters.map((l) => l.getBoundingClientRect());
+      letters.forEach((l, i) => {
+        const b = boxes[i];
+        const near = Math.max(0, 1 - Math.hypot(px - b.x - b.width / 2, py - b.y - b.height / 2) / 280);
+        const target = 780 - near * 400;
+        state[i].w += (target - state[i].w) * 0.14;
+        l.style.fontVariationSettings = `"wght" ${state[i].w.toFixed(0)}, "wdth" ${(78 + ((state[i].w - 380) / 420) * 22).toFixed(1)}`;
+      });
+    });
+  }
+
+  /* Stage cards stack and recede as the next one arrives */
+  const stages = $$('.stage');
+  const media = gsap.matchMedia();
+  media.add('(min-width: 900px) and (min-height: 760px)', () => {
+    stages.slice(0, -1).forEach((card, i) => {
+      gsap.fromTo(card.firstElementChild, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.82)', ease: 'none', immediateRender: false,
+        scrollTrigger: { trigger: stages[i + 1], start: 'top 65%', end: 'top 110px', scrub: true } });
+    });
+  });
+
+  /* Marquee follows scroll speed and direction */
+  const track = document.querySelector<HTMLElement>('.marquee-track');
+  if (track) {
+    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+    loop.totalTime(2800);
+    ScrollTrigger.create({ onUpdate: (self) => {
+      const v = self.getVelocity() / 250;
+      gsap.to(loop, { timeScale: self.direction * (1 + Math.min(Math.abs(v), 6)), duration: 0.2, overwrite: true,
+        onComplete: () => { gsap.to(loop, { timeScale: self.direction, duration: 0.8 }); } });
+    } });
+  }
+
+  const line = document.querySelector('.rail-fill');
+  if (line) gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 65%', scrub: 0.4 } });
+
+  const big = document.querySelector('.contact h2');
+  if (big) gsap.fromTo(big, { fontVariationSettings: '"wght" 250, "wdth" 75' }, { fontVariationSettings: '"wght" 800, "wdth" 100', ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'center 55%', scrub: true } });
+
+  if (fine) {
+    const dot = document.querySelector<HTMLElement>('.cursor')!;
+    const x = gsap.quickTo(dot, 'x', { duration: 0.28, ease: 'power3' });
+    const y = gsap.quickTo(dot, 'y', { duration: 0.28, ease: 'power3' });
+    addEventListener('pointermove', (e) => {
+      x(e.clientX); y(e.clientY);
+      dot.classList.add('on');
+      dot.classList.toggle('big', !!(e.target as Element).closest('a, button, summary, canvas, input[type=range]'));
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => dot.classList.remove('on'));
+
+    $$('.magnetic').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        gsap.to(el, { x: (e.clientX - r.x - r.width / 2) * 0.28, y: (e.clientY - r.y - r.height / 2) * 0.4, duration: 0.3 });
+      });
+      el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, .35)' }));
+    });
+
+    $$('.tilt').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        gsap.to(el, { rotateY: ((e.clientX - r.x) / r.width - 0.5) * 10, rotateX: -((e.clientY - r.y) / r.height - 0.5) * 10, transformPerspective: 900, duration: 0.4 });
+      });
+      el.addEventListener('pointerleave', () => gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.6 }));
+    });
+  }
+}
+
+/* Copy email */
+$$<HTMLButtonElement>('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+  const label = button.textContent!;
+  try { await navigator.clipboard.writeText(button.dataset.copy!); button.textContent = 'Email copied'; }
+  catch { button.textContent = button.dataset.copy!; return; }
+  if (!still) for (let i = 0; i < 28; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti';
+    bit.style.background = ['#ffd23f', '#ff6fae', '#3ee6b0', '#fff'][i % 4];
+    const r = button.getBoundingClientRect();
+    bit.style.left = `${r.x + r.width / 2}px`; bit.style.top = `${r.y}px`;
+    document.body.append(bit);
+    gsap.timeline({ onComplete: () => bit.remove() })
+      .to(bit, { x: (Math.random() - 0.5) * 360, y: -60 - Math.random() * 180, rotate: Math.random() * 720, duration: 0.6, ease: 'power2.out' })
+      .to(bit, { y: '+=240', opacity: 0, duration: 0.8, ease: 'power2.in' });
+  }
+  setTimeout(() => (button.textContent = label), 2200);
+}));

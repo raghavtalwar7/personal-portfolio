@@ -1,0 +1,13 @@
+<div class="cluster">
+  <canvas aria-hidden="true"></canvas>
+  <div class="cluster-bar">
+    <p><strong data-ready>18 of 18</strong> pods ready<span data-healed></span></p>
+    <div>
+      <button type="button" data-kill>Kill a pod</button>
+      <button type="button" data-drain>Drain a node</button>
+      <button type="button" data-pause aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <p class="cluster-hint">A toy cluster. Click any pod and watch it get rescheduled.</p>
+</div>
+<script>import '../scripts/cluster';</script>

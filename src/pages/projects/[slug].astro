@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ProjectVisual from '../../components/ProjectVisual.astro';
+import Demo from '../../components/Demo.astro';
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
   return projects.map((project, index) => ({
@@ -14,17 +14,22 @@ const { data } = project;
 const { Content } = await render(project);
 ---
 <Base title={`${data.title} — Raghav Talwar`} description={data.summary}>
-  <main class:list={['shell', 'case-page', data.theme]} id="main">
-    <a class="back-link" href="/#projects">All projects</a>
-    <header class="case-heading">
-      <p class="project-meta">{data.category} <span>{data.year}</span></p>
-      <h1>{data.title}<span>.</span></h1>
-      <p>{data.summary}</p>
-      <ul class="tags" aria-label="Technologies and methods">{data.stack.map(item => <li>{item}</li>)}</ul>
-      <div class="actions">{data.links.map(({ href, label }, index) => <a class:list={['button', index === 0 ? 'primary' : 'secondary']} href={href}>{label}</a>)}</div>
+  <main id="main" class={data.theme}>
+    <header class="case-head">
+      <div class="shell narrow">
+        <a class="text-link" href="/#projects">All projects</a>
+        <p class="meta">{data.category}, {data.year}</p>
+        <h1>{data.title}</h1>
+        <p class="lede">{data.summary}</p>
+        <ul class="tags">{data.stack.map((s) => <li>{s}</li>)}</ul>
+        <div class="actions">{data.links.map(({ href, label }, i) => <a class={`button magnetic ${i ? 'outline' : 'dark'}`} href={href}>{label}</a>)}</div>
+      </div>
     </header>
-    <ProjectVisual project={project} />
-    <div class="case-content"><Content /></div>
-    <div class="next-project"><p>Next project</p><a href={`/projects/${next.id}/`}>{next.data.title}</a></div>
+    <div class="shell narrow case-demo"><Demo theme={data.theme} /></div>
+    {data.theme === 'blue' && (
+      <figure class="shell narrow shot"><img class="tilt" src="/images/carbon-tracker.png" width="805" height="501" loading="lazy" alt="The Carbon Tracker extension displaying estimated emissions beside a ChatGPT conversation" /><figcaption>Screenshot from the project paper</figcaption></figure>
+    )}
+    <div class="shell case-content"><Content /></div>
+    <a class={`next ${next.data.theme}`} href={`/projects/${next.id}/`}><span class="shell narrow"><small>Next project</small>{next.data.title}</span></a>
   </main>
 </Base>
