@@ -85,9 +85,6 @@ motion.add(motionAllowed, (context) => {
     cleanup.push(() => gsap.killTweensOf(loop));
   }
 
-  const line = document.querySelector('.rail-fill');
-  if (line) gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 65%', scrub: 0.4 } });
-
   const big = document.querySelector('.contact h2');
   if (big) gsap.fromTo(big, { fontVariationSettings: '"wght" 250, "wdth" 75' }, { fontVariationSettings: '"wght" 800, "wdth" 100', ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'center 55%', scrub: true } });
 
