@@ -18,8 +18,8 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
           </h1>
           <p class="hero-intro">{profile.intro}</p>
           <div class="actions">
-            <a class="button solid magnetic" href="#projects">See my projects</a>
-            <a class="button ghost magnetic" href="#contact">Get in touch</a>
+            <a class="button primary magnetic" href="#projects">See my projects</a>
+            <a class="button outline magnetic" href="#contact">Get in touch</a>
           </div>
         </div>
         <Cluster />
@@ -41,7 +41,7 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
                 <h3>{project.data.title}</h3>
                 <p>{project.data.summary}</p>
                 {project.data.stack.length > 0 && <ul class="tags">{project.data.stack.map((s) => <li>{s}</li>)}</ul>}
-                <a class="button dark magnetic" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
+                <a class="button primary magnetic" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
               </div>
               {project.data.demo && <Demo theme={project.data.theme} />}
             </div>
@@ -81,7 +81,7 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
           {item.location && <p>{item.location}</p>}
           {item.summary && <p>{item.summary}</p>}
           {item.highlight && <p class="highlight">{item.highlight}</p>}
-          {item.link && <a class="button dark magnetic" href={item.link}>Read the thesis</a>}
+          {item.link && <a class="button primary magnetic" href={item.link}>Read the thesis</a>}
         </article>
       ))}
     </section>
@@ -118,7 +118,7 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
         <h2 id="contact-title">Let’s talk</h2>
         <p>Get in touch about software engineering roles or collaborations.</p>
         <div class="actions">
-          <a class="button dark magnetic" href={`mailto:${profile.email}`}>Email me</a>
+          <a class="button primary magnetic" href={`mailto:${profile.email}`}>Email me</a>
           <button class="button outline magnetic" type="button" data-copy={profile.email}>Copy email address</button>
           <a class="button outline magnetic" href={profile.linkedin}>LinkedIn</a>
           <a class="button outline magnetic" href={profile.github}>GitHub</a>
