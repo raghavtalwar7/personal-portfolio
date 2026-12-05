@@ -1,11 +1,7 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-gsap.registerPlugin(ScrollTrigger);
 
-const motionAllowed = '(prefers-reduced-motion: no-preference)';
-const motion = gsap.matchMedia();
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T & Element>(s)] as T[];
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)];
 
 /* Command palette */
 const palette = document.querySelector<HTMLDialogElement>('.palette')!;
@@ -33,135 +29,258 @@ input.addEventListener('keydown', (e) => {
 });
 palette.addEventListener('click', (e) => { if (e.target === palette || (e.target as Element).closest('a')) palette.close(); });
 
-/* Scroll progress */
+const dock = document.querySelector<HTMLElement>('.dock')!;
+const nav = dock.querySelector('nav')!;
+const sectionLinks = $$<HTMLAnchorElement>('a', nav).flatMap((link) => {
+  const section = document.getElementById(link.hash.slice(1));
+  return section ? [{ link, section }] : [];
+});
+const home = document.querySelector<HTMLAnchorElement>('.dock-brand')!;
+if (!sectionLinks.length) home.removeAttribute('aria-current');
 const bar = document.querySelector<HTMLElement>('.progress')!;
-const progress = () => (bar.style.scale = `${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)} 1`);
-addEventListener('scroll', progress, { passive: true });
-progress();
+const timeline = document.querySelector<HTMLElement>('[data-timeline]');
+const roles = $$('[data-role]');
+const experienceList = timeline?.querySelector<HTMLElement>('.experience-list');
+let activeRole: HTMLElement | undefined;
+let currentLink: HTMLAnchorElement | undefined;
+let lastScroll = scrollY;
+let scheduled = false;
 
-motion.add(motionAllowed, (context) => {
+function positionPill() {
+  const link = currentLink && nav.contains(currentLink) ? currentLink : undefined;
+  nav.style.setProperty('--pill-x', String(link?.offsetLeft ?? 0) + 'px');
+  nav.style.setProperty('--pill-y', String((link?.offsetTop ?? 0) + 3) + 'px');
+  nav.style.setProperty('--pill-height', String(link ? link.offsetHeight - 6 : 0) + 'px');
+  nav.style.setProperty('--pill-width', String(link?.offsetWidth ?? 0) + 'px');
+}
+
+function updateScroll() {
+  scheduled = false;
+  const maxScroll = document.documentElement.scrollHeight - innerHeight;
+  bar.style.scale = String(scrollY / Math.max(1, maxScroll)) + ' 1';
+  const delta = scrollY - lastScroll;
+  if (Math.abs(delta) >= 5 || scrollY < 60) {
+    dock.toggleAttribute('data-away', scrollY > 115 && delta > 0);
+    lastScroll = scrollY;
+  }
+
+  if (sectionLinks.length) {
+    const line = Math.min(innerHeight * 0.32, 245);
+    let next = home;
+    for (const { link, section } of sectionLinks) {
+      if (section.getBoundingClientRect().top <= line) next = link;
+    }
+    if (maxScroll > 0 && scrollY >= maxScroll - 2) next = sectionLinks.at(-1)!.link;
+    if (next !== currentLink) {
+      currentLink?.removeAttribute('aria-current');
+      currentLink = next;
+      next.setAttribute('aria-current', 'location');
+      positionPill();
+    }
+  }
+
+  if (!timeline || !experienceList || !roles.length) return;
+  const rect = experienceList.getBoundingClientRect();
+  const activationLine = innerHeight * 0.46;
+  const percent = Math.max(0, Math.min(1, (activationLine - rect.top) / rect.height));
+  experienceList.style.setProperty('--timeline-fill', String(motion.matches ? percent * 100 : 100) + '%');
+  const nextRole = roles.findLast((role) => role.getBoundingClientRect().top <= activationLine) ?? roles[0];
+  if (nextRole === activeRole) return;
+  activeRole?.removeAttribute('data-active');
+  activeRole = nextRole;
+  nextRole.setAttribute('data-active', '');
+  timeline.querySelector('[data-active-period]')!.textContent = nextRole.dataset.period!;
+  timeline.querySelector('[data-active-role]')!.textContent = nextRole.dataset.title!;
+  const technologies: string[] = JSON.parse(nextRole.dataset.technologies!);
+  timeline.querySelector('[data-active-technologies]')!.replaceChildren(...technologies.map((technology) =>
+    Object.assign(document.createElement('li'), { textContent: technology })));
+}
+
+function queueScrollUpdate() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(updateScroll);
+}
+
+addEventListener('scroll', queueScrollUpdate, { passive: true });
+addEventListener('resize', queueScrollUpdate);
+motion.addEventListener('change', queueScrollUpdate);
+new ResizeObserver(positionPill).observe(nav);
+document.fonts.ready.then(positionPill);
+updateScroll();
+
+const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeButton.setAttribute('aria-pressed', String(light));
+  themeButton.textContent = light ? '☾' : '☀';
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', light ? '#f6f5ff' : '#0b0e2a');
+}
+themeButton.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('portfolio-theme', theme); } catch {}
+  updateThemeButton();
+  document.dispatchEvent(new Event('portfolio-theme'));
+});
+updateThemeButton();
+
+const inViewport = (element: Element) => {
+  const box = element.getBoundingClientRect();
+  return box.bottom > 0 && box.top < innerHeight;
+};
+const observed = new IntersectionObserver((entries) => {
+  for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+});
+$$('.aurora, .demo').forEach((element) => observed.observe(element));
+
+const desktopMotion = gsap.matchMedia();
+desktopMotion.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
   const listeners = new AbortController();
-  const signal = listeners.signal;
-  const cleanup: (() => void)[] = [];
-
-  /* Name: each letter swells as the pointer gets close, and ripples on arrival */
-  const name = document.querySelector<HTMLElement>('[data-kinetic]');
-  if (name) {
-    const letters = $$('.ch', name);
-    gsap.from(letters, { yPercent: 110, rotate: 12, duration: 1, ease: 'back.out(1.7)', stagger: 0.04 });
-    const state = letters.map(() => ({ w: 760 }));
-    let px = -9999, py = -9999;
-    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true, signal });
-    const ripple = context.add('ripple', () => gsap.fromTo(letters, { yPercent: 0 }, { yPercent: -22, duration: 0.18, yoyo: true, repeat: 1, stagger: 0.03 }));
-    name.addEventListener('pointerdown', () => ripple(), { signal });
-    const updateWeight = () => {
-      if (scrollY > innerHeight) return;
-      const boxes = letters.map((l) => l.getBoundingClientRect());
-      letters.forEach((l, i) => {
-        const b = boxes[i];
-        const near = Math.max(0, 1 - Math.hypot(px - b.x - b.width / 2, py - b.y - b.height / 2) / 280);
-        const target = 780 - near * 400;
-        state[i].w += (target - state[i].w) * 0.14;
-        l.style.fontVariationSettings = `"wght" ${state[i].w.toFixed(0)}, "wdth" ${(78 + ((state[i].w - 380) / 420) * 22).toFixed(1)}`;
-      });
+  const options = { signal: listeners.signal };
+  for (const stage of $$('.stage')) {
+    const card = stage.querySelector<HTMLElement>('.stage-card')!;
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = stage.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      card.style.setProperty('--spot-x', String(x * 100) + '%');
+      card.style.setProperty('--spot-y', String(y * 100) + '%');
+      card.toggleAttribute('data-spot', true);
+      // Keep moving surfaces away from controls and leave the article's hit area stable.
+      const interactive = (event.target as Element).closest('.demo, a');
+      gsap.to(card, { rotateX: interactive ? 0 : (0.5 - y) * 13, rotateY: interactive ? 0 : (x - 0.5) * 15,
+        transformPerspective: 1100, duration: 0.22, overwrite: true });
+    }, options);
+    const reset = () => {
+      card.removeAttribute('data-spot');
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.24, overwrite: true });
     };
-    if (fine) gsap.ticker.add(updateWeight);
-    cleanup.push(() => {
-      gsap.ticker.remove(updateWeight);
-      letters.forEach((letter) => letter.style.removeProperty('font-variation-settings'));
-    });
+    stage.addEventListener('pointerleave', reset, options);
+    stage.addEventListener('focusin', reset, options);
   }
-
-  /* Marquee follows scroll speed and direction */
-  const track = document.querySelector<HTMLElement>('.marquee-track');
-  if (track) {
-    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-    loop.totalTime(2800);
-    ScrollTrigger.create({ onUpdate: (self) => {
-      const v = self.getVelocity() / 250;
-      gsap.to(loop, { timeScale: self.direction * (1 + Math.min(Math.abs(v), 6)), duration: 0.2, overwrite: true,
-        onComplete: () => { gsap.to(loop, { timeScale: self.direction, duration: 0.8 }); } });
-    } });
-    cleanup.push(() => gsap.killTweensOf(loop));
-  }
-
-  const big = document.querySelector('.contact h2');
-  if (big) gsap.fromTo(big, { fontVariationSettings: '"wght" 250, "wdth" 75' }, { fontVariationSettings: '"wght" 800, "wdth" 100', ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'center 55%', scrub: true } });
-
-  if (fine) {
-    const dot = document.querySelector<HTMLElement>('.cursor')!;
-    const x = gsap.quickTo(dot, 'x', { duration: 0.28, ease: 'power3' });
-    const y = gsap.quickTo(dot, 'y', { duration: 0.28, ease: 'power3' });
-    addEventListener('pointermove', (e) => {
-      x(e.clientX); y(e.clientY);
-      dot.classList.add('on');
-      dot.classList.toggle('big', !!(e.target as Element).closest('a, button, summary, canvas, input[type=range]'));
-    }, { passive: true, signal });
-    document.documentElement.addEventListener('pointerleave', () => dot.classList.remove('on'), { signal });
-    cleanup.push(() => dot.classList.remove('on', 'big'));
-
-    const magnetic = $$('.magnetic');
-    magnetic.forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        gsap.to(el, { x: (e.clientX - r.x - r.width / 2) * 0.28, y: (e.clientY - r.y - r.height / 2) * 0.4, duration: 0.3 });
-      }, { signal });
-      el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, .35)' }), { signal });
-    });
-
-    const tilted = $$('.tilt');
-    tilted.forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        gsap.to(el, { rotateY: ((e.clientX - r.x) / r.width - 0.5) * 10, rotateX: -((e.clientY - r.y) / r.height - 0.5) * 10, transformPerspective: 900, duration: 0.4 });
-      }, { signal });
-      el.addEventListener('pointerleave', () => gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.6 }), { signal });
-    });
-    cleanup.push(() => {
-      const targets = [...magnetic, ...tilted];
-      gsap.killTweensOf(targets);
-      if (targets.length) gsap.set(targets, { clearProps: 'transform' });
-    });
-  }
-
   return () => {
     listeners.abort();
-    cleanup.forEach((dispose) => dispose());
+    for (const card of $$('.stage-card')) {
+      card.removeAttribute('data-spot');
+      gsap.killTweensOf(card);
+      gsap.set(card, { clearProps: 'transform' });
+    }
   };
 });
 
-/* Stage cards stack and recede as the next one arrives */
-motion.add(`${motionAllowed} and (min-width: 900px) and (min-height: 760px)`, () => {
-  const stages = $$('.stage');
-  stages.slice(0, -1).forEach((card, i) => {
-    gsap.fromTo(card.firstElementChild, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.82)', ease: 'none', immediateRender: false,
-      scrollTrigger: { trigger: stages[i + 1], start: 'top 65%', end: 'top 110px', scrub: true } });
-  });
+const filterAnimations = new Set<Animation>();
+const confettiAnimations = new Set<Animation>();
+motion.addEventListener('change', () => {
+  if (motion.matches) return;
+  filterAnimations.forEach((animation) => animation.cancel());
+  confettiAnimations.forEach((animation) => animation.cancel());
 });
 
-/* Copy email */
-const emailMotion = matchMedia(motionAllowed);
-const confetti = new Map<HTMLElement, gsap.core.Timeline>();
-emailMotion.addEventListener('change', (event) => {
-  if (event.matches) return;
-  confetti.forEach((timeline, bit) => { timeline.kill(); bit.remove(); });
-  confetti.clear();
-});
-$$<HTMLButtonElement>('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
-  const label = button.textContent!;
-  try { await navigator.clipboard.writeText(button.dataset.copy!); button.textContent = 'Email copied'; }
-  catch { button.textContent = button.dataset.copy!; return; }
-  if (emailMotion.matches) for (let i = 0; i < 28; i++) {
+for (const select of $$<HTMLSelectElement>('[data-filter]')) {
+  const results = document.getElementById(select.getAttribute('aria-controls')!)!;
+  const cards = $$('[data-filter-item]', results).map((element) => ({
+    element,
+    categories: JSON.parse(element.dataset.filterItem!) as string[],
+  }));
+  function filterResults(announce = false) {
+    const visibleBefore = new Map(
+      cards.filter(({ element }) => !element.hidden).map(({ element }) => [element, element.getBoundingClientRect()]),
+    );
+    let count = 0;
+    for (const { element, categories } of cards) {
+      element.getAnimations().forEach((animation) => animation.cancel());
+      element.hidden = !!select.value && !categories.includes(select.value);
+      if (!element.hidden) count++;
+    }
+    if (announce) {
+      select.closest('section')!.querySelector('[data-filter-status]')!.textContent =
+        String(count) + (select.dataset.filter === 'technology' ? ' projects shown.' : ' certifications shown.');
+    }
+    if (announce && motion.matches) {
+      for (const { element } of cards) {
+        if (element.hidden || !inViewport(element)) continue;
+        const before = visibleBefore.get(element);
+        const after = element.getBoundingClientRect();
+        const y = before ? Math.max(-18, Math.min(18, before.top - after.top)) : 12;
+        const x = before ? Math.max(-18, Math.min(18, before.left - after.left)) : 0;
+        if (!x && !y) continue;
+        const animation = element.animate([{ translate: String(x) + 'px ' + String(y) + 'px', opacity: before ? 1 : 0.65 },
+          { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+        filterAnimations.add(animation);
+        const cleanup = () => filterAnimations.delete(animation);
+        animation.onfinish = animation.oncancel = cleanup;
+      }
+    }
+    queueScrollUpdate();
+  }
+  select.addEventListener('change', () => filterResults(true));
+  filterResults();
+}
+
+function celebrate(anchor: HTMLElement, count: number) {
+  if (!motion.matches || !inViewport(anchor)) return;
+  const box = anchor.getBoundingClientRect();
+  const colors = ['var(--sun)', 'var(--pink)', 'var(--mint)', 'var(--blue)', 'var(--violet)'];
+  for (let index = 0; index < count; index++) {
     const bit = document.createElement('i');
     bit.className = 'confetti';
-    bit.style.background = ['#ffd23f', '#ff6fae', '#3ee6b0', '#fff'][i % 4];
-    const r = button.getBoundingClientRect();
-    bit.style.left = `${r.x + r.width / 2}px`; bit.style.top = `${r.y}px`;
+    bit.setAttribute('aria-hidden', 'true');
+    bit.style.background = colors[index % colors.length];
+    bit.style.left = String(box.left + box.width / 2) + 'px';
+    bit.style.top = String(box.top + box.height / 2) + 'px';
     document.body.append(bit);
-    const timeline = gsap.timeline({ onComplete: () => { bit.remove(); confetti.delete(bit); } })
-      .to(bit, { x: (Math.random() - 0.5) * 360, y: -60 - Math.random() * 180, rotate: Math.random() * 720, duration: 0.6, ease: 'power2.out' })
-      .to(bit, { y: '+=240', opacity: 0, duration: 0.8, ease: 'power2.in' });
-    confetti.set(bit, timeline);
+    const x = (Math.random() - 0.5) * 200;
+    const animation = bit.animate([
+      { transform: 'translate(0, 0) rotate(0deg)' },
+      { transform: 'translate(' + String(x / 2) + 'px, -65px) rotate(180deg)', offset: 0.36 },
+      { transform: 'translate(' + String(x) + 'px, 85px) rotate(450deg)', opacity: 0 },
+    ], { duration: 650 + Math.random() * 250, easing: 'ease-out' });
+    confettiAnimations.add(animation);
+    const cleanup = () => { bit.remove(); confettiAnimations.delete(animation); };
+    animation.onfinish = animation.oncancel = cleanup;
   }
-  setTimeout(() => (button.textContent = label), 2200);
-}));
+}
+
+for (const trophy of $$<HTMLDetailsElement>('.trophy')) {
+  trophy.addEventListener('toggle', () => { if (trophy.open) celebrate(trophy.querySelector('summary')!, 12); });
+}
+
+const explorer = document.querySelector<HTMLElement>('[data-explorer]');
+if (explorer) {
+  const total = Number(explorer.dataset.total);
+  const completed = new Set<string>();
+  const output = explorer.querySelector('[data-explorer-count]')!;
+  function trackDemo(event: Event) {
+    const target = event.target as Element;
+    const control = event.type === 'input' ? 'textarea' : '.demo button';
+    if (!target.closest(control)) return;
+    const project = target.closest<HTMLElement>('[data-demo-id]');
+    if (!project || !target.closest('.demo')) return;
+    const id = project.dataset.demoId!;
+    if (completed.has(id)) return;
+    completed.add(id);
+    output.textContent = completed.size === total ? 'All ' + String(total) + ' demos explored!' :
+      String(completed.size) + ' / ' + String(total) + ' demos';
+    if (completed.size === total) celebrate(project.querySelector('.demo')!, 36);
+  }
+  const projects = document.getElementById('project-results')!;
+  projects.addEventListener('click', trackDemo);
+  projects.addEventListener('input', trackDemo);
+}
+
+for (const button of $$<HTMLButtonElement>('[data-copy]')) {
+  const label = button.textContent;
+  let reset = 0;
+  button.addEventListener('click', async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy!);
+      button.textContent = 'Email copied';
+    } catch {
+      button.textContent = button.dataset.copy!;
+    }
+    reset = window.setTimeout(() => { button.textContent = label; }, 2500);
+  });
+}

@@ -31,23 +31,32 @@ const commands = [
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL('/images/share.png', Astro.site ?? Astro.url)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0c0e18" />
+    <meta name="theme-color" content="#0b0e2a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
     <title>{title}</title>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true"></div>
-    <div class="cursor" aria-hidden="true"></div>
     <header class="dock">
-      <a class="dock-brand" href="/" aria-label="Raghav Talwar home">RT</a>
+      <a class="dock-brand" href="/" aria-label="RT, Raghav Talwar home">RT</a>
       <nav aria-label="Main navigation">
-        <a href="/#projects">Projects</a>
-        <a href="/#experience">Experience</a>
-        <a href="/#education">Education</a>
-        <a href="/#contact">Contact</a>
+        <span class="dock-pill" aria-hidden="true"></span>
+        {commands.filter(({ href }) => href.startsWith('/#')).map(({ label, href }) => (
+          <a href={href}>
+            {label === 'Certifications' ? <><span class="dock-long">Certifications</span><span class="dock-short">Certs</span></> : label}
+          </a>
+        ))}
       </nav>
-      <button class="dock-search" type="button" data-open-palette aria-label="Search the site">⌘K</button>
+      <button class="dock-search" type="button" data-open-palette>Search</button>
+      <button class="dock-theme" type="button" data-theme-toggle aria-label="Light theme" aria-pressed="false">
+        <span aria-hidden="true">☀</span>
+      </button>
     </header>
     <slot />
     <footer class="shell site-footer">

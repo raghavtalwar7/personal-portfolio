@@ -52,6 +52,7 @@ const profile = defineCollection({
       role: z.string(),
       period: z.string(),
       summary: z.string(),
+      technologies: z.array(z.string()).default([]),
     })),
   }),
 });
