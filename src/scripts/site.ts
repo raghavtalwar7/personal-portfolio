@@ -4,18 +4,28 @@ const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const $$ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)];
 
 /* Command palette */
+const dock = document.querySelector<HTMLElement>('.dock')!;
 const palette = document.querySelector<HTMLDialogElement>('.palette')!;
 const input = palette.querySelector('input')!;
 const items = $$<HTMLLIElement>('li', palette);
 let active = 0;
 const shown = () => items.filter((li) => !li.hidden);
-const mark = () => items.forEach((li) => li.classList.toggle('active', li === shown()[active]));
+const mark = () => {
+  const selected = shown()[active];
+  items.forEach((li) => li.classList.toggle('active', li === selected));
+  if (palette.open) selected?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+};
 const filter = () => {
   items.forEach((li) => (li.hidden = !li.textContent!.toLowerCase().includes(input.value.toLowerCase().trim())));
   active = 0;
   mark();
 };
-const open = () => { if (palette.open) return; input.value = ''; filter(); palette.showModal(); };
+const open = () => {
+  if (palette.open) return;
+  input.value = '';
+  palette.showModal();
+  filter();
+};
 $$('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
 addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.open ? palette.close() : open(); }
@@ -29,7 +39,17 @@ input.addEventListener('keydown', (e) => {
 });
 palette.addEventListener('click', (e) => { if (e.target === palette || (e.target as Element).closest('a')) palette.close(); });
 
-const dock = document.querySelector<HTMLElement>('.dock')!;
+// Clear the dock for tab stops while preserving fragment navigation to targets such as main.
+document.addEventListener('focusin', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || target.tabIndex < 0 || !target.matches(':focus-visible') || dock.contains(target) || palette.contains(target)) return;
+  const rect = target.getBoundingClientRect();
+  const dockRect = dock.getBoundingClientRect();
+  if (rect.bottom + 5 > dockRect.top && rect.top < dockRect.bottom && rect.right > dockRect.left && rect.left < dockRect.right) {
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+});
+
 const nav = dock.querySelector('nav')!;
 const sectionLinks = $$<HTMLAnchorElement>('a', nav).flatMap((link) => {
   const section = document.getElementById(link.hash.slice(1));

@@ -12,7 +12,7 @@ const issuers = [...new Set(profile.certifications.map(({ issuer }) => issuer))]
 const demoCount = projects.filter(({ data }) => data.demo).length;
 ---
 <Base title={`${profile.name} — ${profile.role}`} description={profile.intro}>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero aurora" id="home" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-copy">
