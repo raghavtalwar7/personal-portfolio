@@ -39,7 +39,11 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; overflow-x: clip; overflow-wrap: anywhere; }
-html { scroll-padding-top: 90px; }
+html { scroll-padding-top: var(--dock-clearance, 90px); }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  html:has(.skip:focus) { scroll-behavior: auto; }
+}
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 h1, h2, h3 { font-family: var(--display); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
 h2 { font-size: clamp(2.6rem, 7vw, 6rem); font-weight: 750; }
@@ -134,14 +138,24 @@ button { cursor: pointer; }
 .eyebrow { color: var(--accent-text); font-size: .9rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 22px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; }
 .hero h1 { font-size: clamp(3.75rem, 9vw, 8.5rem); line-height: .86; letter-spacing: -.045em; user-select: none; }
-.word { display: block; white-space: nowrap; overflow: clip; padding-block: .08em; margin-block: -.04em; min-height: 1em; font-variation-settings: "wght" 760, "wdth" 90; }
+.kinetic-name { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: start; }
+.kinetic-name:disabled { cursor: inherit; }
+.word { display: block; white-space: nowrap; padding-block: .08em; margin-block: -.04em; min-height: 1em; font-variation-settings: "wght" 760, "wdth" 90; }
+.kinetic-name[data-entering] .word { overflow: clip; }
 .word + .word { color: var(--accent-text); }
+.ch { display: inline-block; }
 .hero-intro { max-width: 34ch; margin-block: 28px; color: var(--muted); font-size: clamp(1.1rem, 1.7vw, 1.35rem); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border: 2px solid transparent; border-radius: 99px; background: none; font-weight: 700; transition: background-color .2s, color .2s; }
 .primary { background: var(--accent); color: var(--ink); }
 .outline { border-color: var(--control-line); }
 .primary:hover, .outline:hover { background: var(--text); color: var(--page); }
+
+.marquee { overflow: clip; padding-block: 12px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--accent-text); }
+.marquee-track { display: flex; width: max-content; }
+.marquee-track > div { display: flex; min-width: 100vw; justify-content: space-around; }
+.marquee span { display: flex; align-items: center; gap: 20px; padding-inline: 10px; white-space: nowrap; font: 750 clamp(1.05rem, 2.2vw, 1.65rem) var(--display); }
+.marquee span::after { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--pink); rotate: 45deg; }
 
 .cluster { min-width: 0; padding: clamp(12px, 2vw, 24px); border: 1px solid var(--line); border-radius: 26px; background: var(--page); box-shadow: 0 20px 70px #080c4050; }
 .cluster-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
@@ -325,9 +339,9 @@ button { cursor: pointer; }
 .experience-entry h3 { font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1.08; }
 .experience-summary { max-width: 58ch; color: var(--muted); }
 
-.contact { --accent: var(--pink); --accent-text: #ffb7d9; border-block: 1px solid var(--line); padding-block: clamp(80px, 12vw, 170px); text-align: center; }
+.contact { --accent: var(--pink); --accent-text: #ffb7d9; --contact-padding: clamp(80px, 12vw, 170px); border-block: 1px solid var(--line); padding-block: var(--contact-padding); scroll-margin-top: calc(-1 * var(--contact-padding)); text-align: center; }
 [data-theme='light'] .contact { --accent-text: #80224f; }
-.contact h2 { color: var(--accent-text); font-size: clamp(3rem, 16vw, 14rem); }
+.contact h2 { color: var(--accent-text); font-size: clamp(3rem, 16vw, 14rem); font-variation-settings: "wght" var(--contact-weight, 750), "wdth" var(--contact-width, 100); }
 .contact p { margin-block: 20px 30px; font-size: 1.15rem; }
 .contact .actions { justify-content: center; }
 .site-footer { display: flex; justify-content: space-between; padding-block: 26px 100px; font-weight: 600; }
@@ -352,7 +366,7 @@ button { cursor: pointer; }
   .hero h1 { font-size: clamp(3.75rem, 13vw, 7rem); }
 }
 @media (max-width: 680px) {
-  html { scroll-padding-top: 115px; }
+  html { scroll-padding-top: var(--dock-clearance, 115px); }
   .dock { flex-wrap: wrap; width: fit-content; gap: 0 8px; }
   .dock-long { display: none; }
   .dock-short { display: inline; }

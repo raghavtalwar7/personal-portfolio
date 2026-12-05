@@ -58,6 +58,8 @@ const sectionLinks = $$<HTMLAnchorElement>('a', nav).flatMap((link) => {
 const home = document.querySelector<HTMLAnchorElement>('.dock-brand')!;
 if (!sectionLinks.length) home.removeAttribute('aria-current');
 const bar = document.querySelector<HTMLElement>('.progress')!;
+const contact = document.getElementById('contact');
+const contactTitle = document.getElementById('contact-title');
 const timeline = document.querySelector<HTMLElement>('[data-timeline]');
 const roles = $$('[data-experience-role]');
 const experienceList = timeline?.querySelector<HTMLElement>('[data-experience-list]');
@@ -65,6 +67,7 @@ let activeRole: HTMLElement | undefined;
 let currentLink: HTMLAnchorElement | undefined;
 let lastScroll = scrollY;
 let scheduled = false;
+let contactProgress: number | undefined;
 
 function positionPill() {
   const link = currentLink && nav.contains(currentLink) ? currentLink : undefined;
@@ -99,6 +102,18 @@ function updateScroll() {
     }
   }
 
+  if (contact && contactTitle) {
+    const box = contact.getBoundingClientRect();
+    const start = scrollY + box.top - innerHeight;
+    const end = Math.min(maxScroll, scrollY + box.top + box.height / 2 - innerHeight * 0.55);
+    const progress = motion.matches ? gsap.utils.clamp(0, 1, (scrollY - start) / Math.max(1, end - start)) : undefined;
+    if (progress !== contactProgress) {
+      contactTitle.style.setProperty('--contact-weight', progress === undefined ? '' : (250 + progress * 550).toFixed(1));
+      contactTitle.style.setProperty('--contact-width', progress === undefined ? '' : (75 + progress * 25).toFixed(1));
+      contactProgress = progress;
+    }
+  }
+
   if (!timeline || !experienceList || !roles.length) return;
   const rect = experienceList.getBoundingClientRect();
   const activationLine = innerHeight * 0.46;
@@ -126,6 +141,12 @@ addEventListener('scroll', queueScrollUpdate, { passive: true });
 addEventListener('resize', queueScrollUpdate);
 motion.addEventListener('change', queueScrollUpdate);
 new ResizeObserver(positionPill).observe(nav);
+const updateDockClearance = () => {
+  const top = parseFloat(getComputedStyle(dock).top);
+  document.documentElement.style.setProperty('--dock-clearance', `${top + dock.offsetHeight + 16}px`);
+};
+new ResizeObserver(updateDockClearance).observe(dock, { box: 'border-box' });
+updateDockClearance();
 document.fonts.ready.then(positionPill);
 updateScroll();
 
@@ -154,10 +175,122 @@ const observed = new IntersectionObserver((entries) => {
 });
 $$('.aurora, .demo').forEach((element) => observed.observe(element));
 
-const desktopMotion = gsap.matchMedia();
-desktopMotion.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+const name = document.querySelector<HTMLButtonElement>('.kinetic-name');
+const letters = name ? $$('.ch', name) : [];
+const effects = gsap.matchMedia();
+effects.add(motion.media, () => {
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
+
+  if (name) {
+    name.disabled = false;
+    name.setAttribute('data-entering', '');
+    const entrance = gsap.from(letters, {
+      yPercent: 110, rotate: 12, duration: 1, ease: 'back.out(1.7)', stagger: 0.04,
+      onComplete: () => name.removeAttribute('data-entering'),
+    });
+    const bounce = gsap.to(letters, {
+      yPercent: -22, duration: 0.18, stagger: { each: 0.03, repeat: 1, yoyo: true }, paused: true,
+    });
+    name.addEventListener('click', () => {
+      entrance.progress(1);
+      bounce.restart();
+    }, options);
+  }
+
+  const track = document.querySelector('.marquee-track');
+  if (track) {
+    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+    const restartTime = loop.duration() * 100;
+    loop.totalTime(restartTime);
+    loop.eventCallback('onReverseComplete', () => { loop.totalTime(restartTime); });
+    const setSpeed = gsap.quickTo(loop, 'timeScale', { duration: 0.35 });
+    let direction = 1;
+    const settle = gsap.delayedCall(0.12, () => { setSpeed(direction); }).pause();
+    let previousY = scrollY;
+    let previousTime = performance.now();
+    addEventListener('scroll', () => {
+      const now = performance.now();
+      const distance = scrollY - previousY;
+      const elapsed = gsap.utils.clamp(16, 50, now - previousTime);
+      previousY = scrollY;
+      previousTime = now;
+      if (!distance) return;
+      direction = Math.sign(distance);
+      setSpeed(direction * (1 + Math.min(Math.abs(distance) * 4 / elapsed, 6)));
+      settle.restart(true);
+    }, { ...options, passive: true });
+  }
+
+  return () => {
+    listeners.abort();
+    if (track) gsap.set(track, { clearProps: 'transform' });
+    if (name) {
+      name.disabled = true;
+      name.removeAttribute('data-entering');
+    }
+  };
+});
+
+effects.add(`(hover: hover) and (pointer: fine) and ${motion.media}`, () => {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const weights = letters.map(() => 760);
+  let pointer: { x: number; y: number } | undefined;
+  let tracking = false;
+
+  function updateNameWeight() {
+    const boxes = letters.map((letter) => letter.getBoundingClientRect());
+    let moving = false;
+    letters.forEach((letter, index) => {
+      const box = boxes[index];
+      const distance = pointer ? Math.hypot(pointer.x - box.x - box.width / 2, pointer.y - box.y - box.height / 2) : Infinity;
+      const near = Math.max(0, 1 - distance / 280);
+      const target = 760 - near * 380;
+      const difference = target - weights[index];
+      weights[index] = Math.abs(difference) < 0.5 ? target : weights[index] + difference * 0.14;
+      moving ||= weights[index] !== target;
+      letter.style.fontVariationSettings = `"wght" ${weights[index].toFixed(0)}, "wdth" ${(76 + (weights[index] - 380) / 380 * 14).toFixed(1)}`;
+    });
+    if (!moving) {
+      gsap.ticker.remove(updateNameWeight);
+      tracking = false;
+    }
+  }
+
+  function trackNameWeight() {
+    if (tracking) return;
+    tracking = true;
+    gsap.ticker.add(updateNameWeight);
+  }
+
+  if (name) {
+    addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      pointer = { x: event.clientX, y: event.clientY };
+      if (scrollY < innerHeight) trackNameWeight();
+    }, { ...options, passive: true });
+    addEventListener('scroll', () => { if (pointer && scrollY < innerHeight) trackNameWeight(); }, { ...options, passive: true });
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointer = undefined;
+      trackNameWeight();
+    }, options);
+  }
+
+  const magneticButtons = $$('.magnetic');
+  for (const button of magneticButtons) {
+    button.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = button.getBoundingClientRect();
+      const x = event.clientX - box.left - box.width / 2 + Number(gsap.getProperty(button, 'x'));
+      const y = event.clientY - box.top - box.height / 2 + Number(gsap.getProperty(button, 'y'));
+      gsap.to(button, { x: x * 0.28, y: y * 0.4, duration: 0.3, overwrite: true });
+    }, options);
+    button.addEventListener('pointerleave', () => {
+      gsap.to(button, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, .35)', overwrite: true });
+    }, options);
+  }
+
   for (const stage of $$('.stage')) {
     const card = stage.querySelector<HTMLElement>('.stage-card')!;
     stage.addEventListener('pointermove', (event) => {
@@ -182,6 +315,12 @@ desktopMotion.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motio
   }
   return () => {
     listeners.abort();
+    gsap.ticker.remove(updateNameWeight);
+    letters.forEach((letter) => letter.style.removeProperty('font-variation-settings'));
+    if (magneticButtons.length) {
+      gsap.killTweensOf(magneticButtons);
+      gsap.set(magneticButtons, { clearProps: 'transform' });
+    }
     for (const card of $$('.stage-card')) {
       card.removeAttribute('data-spot');
       gsap.killTweensOf(card);

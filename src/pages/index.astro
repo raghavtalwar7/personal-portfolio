@@ -8,6 +8,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const [{ data: profile }] = await getCollection('profile');
 const words = profile.name.split(' ');
 const technologies = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
+const marqueeStack = [...new Set(['Kubernetes', 'OpenShift', ...technologies])];
 const issuers = [...new Set(profile.certifications.map(({ issuer }) => issuer))].sort();
 const demoCount = projects.filter(({ data }) => data.demo).length;
 ---
@@ -18,17 +19,27 @@ const demoCount = projects.filter(({ data }) => data.demo).length;
         <div class="hero-copy">
           <p class="eyebrow">{profile.role}</p>
           <h1 id="hero-title" aria-label={profile.name}>
-            {words.map((word) => <span class="word" aria-hidden="true">{word}</span>)}
+            <button type="button" class="kinetic-name" aria-label={`Animate ${profile.name}`} disabled>
+              {words.map((word) => (
+                <span class="word" aria-hidden="true">{[...word].map((letter) => <span class="ch">{letter}</span>)}</span>
+              ))}
+            </button>
           </h1>
           <p class="hero-intro">{profile.intro}</p>
           <div class="actions">
-            <a class="button primary" href="#projects">See my projects</a>
-            <a class="button outline" href="#contact">Get in touch</a>
+            <a class="button primary magnetic" href="#projects">See my projects</a>
+            <a class="button outline magnetic" href="#contact">Get in touch</a>
           </div>
         </div>
         <Cluster />
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        {[0, 1].map(() => <div>{marqueeStack.map((technology) => <span>{technology}</span>)}</div>)}
+      </div>
+    </div>
 
     <section class="shell section" id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
@@ -54,7 +65,7 @@ const demoCount = projects.filter(({ data }) => data.demo).length;
                 <h3>{project.data.title}</h3>
                 <p>{project.data.summary}</p>
                 {project.data.stack.length > 0 && <ul class="tags">{project.data.stack.map((s) => <li>{s}</li>)}</ul>}
-                <a class="button primary" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
+                <a class="button primary magnetic" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
               </div>
               {project.data.demo && <Demo theme={project.data.theme} />}
             </div>
@@ -76,7 +87,7 @@ const demoCount = projects.filter(({ data }) => data.demo).length;
             {item.location && <p>{item.location}</p>}
             {item.summary && <p>{item.summary}</p>}
             {item.highlight && <p class="highlight">{item.highlight}</p>}
-            {item.link && <a class="button primary" href={item.link}>Read the thesis</a>}
+            {item.link && <a class="button primary magnetic" href={item.link}>Read the thesis</a>}
           </article>
         ))}
       </div>
@@ -130,10 +141,10 @@ const demoCount = projects.filter(({ data }) => data.demo).length;
         <h2 id="contact-title">Let’s talk</h2>
         <p>Get in touch about software engineering roles or collaborations.</p>
         <div class="actions">
-          <a class="button primary" href={`mailto:${profile.email}`}>Email me</a>
-          <button class="button outline" type="button" data-copy={profile.email}>Copy email address</button>
-          <a class="button outline" href={profile.linkedin}>LinkedIn</a>
-          <a class="button outline" href={profile.github}>GitHub</a>
+          <a class="button primary magnetic" href={`mailto:${profile.email}`}>Email me</a>
+          <button class="button outline magnetic" type="button" data-copy={profile.email}>Copy email address</button>
+          <a class="button outline magnetic" href={profile.linkedin}>LinkedIn</a>
+          <a class="button outline magnetic" href={profile.github}>GitHub</a>
         </div>
       </div>
     </section>
