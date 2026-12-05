@@ -109,6 +109,19 @@ motion.add(motionAllowed, (context) => {
   const big = document.querySelector('.contact h2');
   if (big) gsap.fromTo(big, { fontVariationSettings: '"wght" 250, "wdth" 75' }, { fontVariationSettings: '"wght" 800, "wdth" 100', ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'center 55%', scrub: true } });
 
+  const timeline = document.querySelector<HTMLElement>('[data-experience-timeline]');
+  const timelineProgress = timeline?.querySelector('[data-timeline-progress]');
+  if (timeline && timelineProgress) {
+    gsap.fromTo(timelineProgress, { scaleY: 0 }, {
+      scaleY: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: timeline, start: 'top center', end: 'bottom center', scrub: true },
+    });
+    const observer = new ResizeObserver(() => ScrollTrigger.refresh());
+    observer.observe(timeline);
+    cleanup.push(() => observer.disconnect());
+  }
+
   if (fine) {
     const dot = document.querySelector<HTMLElement>('.cursor')!;
     const x = gsap.quickTo(dot, 'x', { duration: 0.28, ease: 'power3' });
