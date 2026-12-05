@@ -7,17 +7,47 @@ github: https://github.com/raghavtalwar7
 linkedin: https://www.linkedin.com/in/raghavtalwar7/
 experience:
   - organization: ING
-    role: Engineer III · Platform Engineering
-    period: Sep 2026 – Present
-    summary: I operate and improve Kubernetes and OpenShift platforms, support upgrades, and troubleshoot infrastructure. I automate platform work to improve reliability and support secure, scalable deployments.
-  - organization: ING
-    role: Thesis Intern · Software Engineering
-    period: "2026"
-    summary: For my master’s thesis, I studied the maintenance work caused by breaking Java dependency updates and evaluated how well large language models could help repair them.
+    roles:
+      - role: Engineer III · Platform Engineering
+        period: Sep 2026 – Present
+        summary: I help operate and improve the container platforms used by engineering teams across ING.
+        achievements:
+          - Maintain Kubernetes and OpenShift environments and support platform upgrades.
+          - Troubleshoot infrastructure issues and help improve platform reliability.
+          - Use automation and cloud-native technologies to support secure, scalable application deployments.
+        technologies: [Kubernetes, OpenShift]
+      - role: Thesis Intern (MSc)
+        period: Nov 2025 – Sep 2026
+        summary: I researched how breaking dependency updates affect Java software and investigated automated repair with large language models.
+        achievements:
+          - Compared breaking and regular dependency updates in large-scale Java systems and built datasets for empirical analysis.
+          - Built Python pipelines to analyze dependency-update behavior and failure patterns.
+          - Integrated large language models into backend research workflows to investigate agent-based repair of breaking updates.
+          - Worked with engineering teams to validate findings and align the research with developer tooling needs.
+        technologies: [Java, Python, Large language models]
+        results:
+          - Analyzed update behavior and failure patterns across thousands of repositories.
   - organization: Tata Digital
-    role: Senior Software Developer · Android
-    period: Until 2024
-    summary: I started as an Android intern and continued as a full-time mobile engineer, working on app development and software architecture.
+    roles:
+      - role: Senior Digital Engineer
+        period: 2023 – 2024
+        summary: I delivered insurance product features across the development lifecycle and resolved production issues.
+        achievements:
+          - Contributed to design reviews, development, testing, and production deployment in an Agile squad.
+          - Triaged production issues and analyzed their root causes, reducing the frequency of critical bugs across multiple products.
+          - Earned promotion through consistent delivery and technical ownership.
+        results:
+          - Delivered features for 10+ insurance products.
+          - Promoted to Senior Digital Engineer within 12 months.
+      - role: Digital Engineer
+        period: 2022 – 2023
+        summary: I built customer-facing insurance features as part of a cross-functional Agile squad.
+        achievements:
+          - Turned product requirements into production-ready features.
+          - Contributed to engineering documentation and practices that shortened onboarding for new team members.
+          - Worked with design, QA, and engineering across the software delivery lifecycle.
+        results:
+          - Shipped features for four insurance products serving hundreds of thousands of users.
 education:
   - school: Delft University of Technology (TU Delft)
     degree: MSc in Computer Science

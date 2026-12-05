@@ -146,46 +146,6 @@ button { cursor: pointer; }
 .bike.flagged .road svg { color: #ff4d75; animation: alarm .5s steps(2) infinite; }
 @keyframes alarm { 50% { opacity: .35; } }
 
-.experience { background: var(--inset); border-block: 1px solid var(--line); }
-.experience-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
-.text-link { display: inline-block; margin-top: 18px; font-weight: 700; border-bottom: 2px solid currentColor; }
-.experience-list {
-  --timeline-gutter: clamp(20px, 4vw, 36px);
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0 0 0 var(--timeline-gutter);
-  border-left: 1px solid #ffffff40;
-  list-style: none;
-}
-.experience-entry {
-  position: relative;
-  display: grid;
-  gap: 12px;
-  padding: clamp(16px, 3vw, 30px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
-}
-.experience-entry::before {
-  content: '';
-  position: absolute;
-  top: clamp(24px, 3.7vw, 38px);
-  left: calc(-1 * var(--timeline-gutter) - 1px);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--pink);
-  translate: -50% 0;
-}
-.experience-entry:first-child { border-color: #55e8b980; }
-.experience-entry:first-child::before { background: var(--mint); }
-.experience-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.experience-organization { font-weight: 700; }
-.experience-period { color: var(--mint); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.experience-entry h3 { font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1.08; }
-.experience-summary { max-width: 58ch; color: var(--muted); }
-
 .contact { --accent: var(--pink); background: radial-gradient(ellipse at bottom, #352038, var(--inset) 78%); border-block: 1px solid var(--line); padding-block: clamp(80px, 12vw, 170px); text-align: center; }
 .contact h2 { color: var(--accent); font-size: clamp(3rem, 16vw, 14rem); }
 .contact p { margin-block: 20px 30px; font-size: 1.15rem; }
@@ -208,7 +168,7 @@ button { cursor: pointer; }
 .next small { display: block; color: var(--muted); font: 600 1rem 'Instrument Sans Variable', sans-serif; margin-bottom: 8px; }
 
 @media (max-width: 899px) {
-  .hero-grid, .stage-card, .experience-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid, .stage-card { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 40px; }
   .stage-card { min-height: 0; }
 }
