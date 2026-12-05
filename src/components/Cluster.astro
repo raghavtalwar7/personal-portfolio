@@ -1,13 +1,19 @@
-<div class="cluster">
+<section class="cluster" aria-labelledby="cluster-title">
+  <header class="cluster-heading">
+    <h2 id="cluster-title">Cluster playground</h2>
+    <p><strong data-ready>18 of 18</strong> pods ready</p>
+  </header>
   <canvas aria-hidden="true"></canvas>
+  <p class="cluster-hint">Drag and throw a pod, or tap it to see it reschedule.</p>
   <div class="cluster-bar">
-    <p><strong data-ready>18 of 18</strong> pods ready<span data-healed></span></p>
-    <div>
-      <button type="button" data-kill>Kill a pod</button>
-      <button type="button" data-drain>Drain a node</button>
-      <button type="button" data-pause aria-pressed="false">Pause</button>
-    </div>
+    <button type="button" data-throw>Throw a pod</button>
+    <button type="button" data-kill>Kill a pod</button>
+    <button type="button" data-drain>Drain a node</button>
+    <button type="button" data-scale>Scale up</button>
+    <button type="button" data-chaos aria-pressed="false">Start chaos</button>
+    <button type="button" data-rescue hidden>Rescue pods</button>
+    <button type="button" data-pause aria-pressed="false">Pause</button>
   </div>
-  <p class="cluster-hint">A toy cluster. Click any pod and watch it get rescheduled.</p>
-</div>
+  <p class="cluster-status" data-status role="status">Chaos lasts 12 seconds. Rescue pods to keep your score up.</p>
+</section>
 <script>import '../scripts/cluster';</script>

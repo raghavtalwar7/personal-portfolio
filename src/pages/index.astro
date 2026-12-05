@@ -7,42 +7,54 @@ import Experience from '../components/Experience.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const [{ data: profile }] = await getCollection('profile');
 const words = profile.name.split(' ');
-const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.data.stack))];
+const technologies = [...new Set(projects.flatMap(({ data }) => data.stack))].sort();
+const issuers = [...new Set(profile.certifications.map(({ issuer }) => issuer))].sort();
+const demoCount = projects.filter(({ data }) => data.demo).length;
 ---
 <Base title={`${profile.name} — ${profile.role}`} description={profile.intro}>
   <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero aurora" id="home" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <h1 id="hero-title" aria-label={profile.name} data-kinetic>
-            {words.map((word) => <span class="word" aria-hidden="true">{[...word].map((c) => <span class="ch">{c}</span>)}</span>)}
+          <p class="eyebrow">{profile.role}</p>
+          <h1 id="hero-title" aria-label={profile.name}>
+            {words.map((word) => <span class="word" aria-hidden="true">{word}</span>)}
           </h1>
           <p class="hero-intro">{profile.intro}</p>
           <div class="actions">
-            <a class="button primary magnetic" href="#projects">See my projects</a>
-            <a class="button outline magnetic" href="#contact">Get in touch</a>
+            <a class="button primary" href="#projects">See my projects</a>
+            <a class="button outline" href="#contact">Get in touch</a>
           </div>
         </div>
         <Cluster />
       </div>
     </section>
 
-    <div class="marquee-clip" aria-hidden="true"><div class="marquee">
-      <div class="marquee-track">{[0, 1].map(() => <div>{stack.map((s) => <span>{s}</span>)}</div>)}</div>
-    </div></div>
-
     <section class="shell section" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Things I've built</h2>
-      <div class="stages">
+      <div class="section-heading">
+        <h2 id="projects-title">Things I've built</h2>
+        {demoCount > 0 && <p class="explorer" role="status" data-explorer data-total={demoCount}>
+          Explorer <span data-explorer-count>0 / {demoCount} demos</span>
+        </p>}
+      </div>
+      <div class="filter">
+        <label for="filter-technology">Technology</label>
+        <select id="filter-technology" data-filter="technology" aria-controls="project-results">
+          <option value="">All technologies</option>
+          {technologies.map((technology) => <option>{technology}</option>)}
+        </select>
+      </div>
+      <p class="sr-only" role="status" data-filter-status></p>
+      <div class="stages" id="project-results">
         {projects.map((project) => (
-          <article class={`stage ${project.data.theme}`}>
+          <article class={`stage ${project.data.theme}`} data-filter-item={JSON.stringify(project.data.stack)} data-demo-id={project.data.demo ? project.id : undefined}>
             <div class:list={['stage-card', { 'stage-card-text': !project.data.demo }]}>
               <div class="stage-copy">
                 <p class="meta">{[project.data.category, project.data.year].filter(Boolean).join(', ')}</p>
                 <h3>{project.data.title}</h3>
                 <p>{project.data.summary}</p>
                 {project.data.stack.length > 0 && <ul class="tags">{project.data.stack.map((s) => <li>{s}</li>)}</ul>}
-                <a class="button primary magnetic" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
+                <a class="button primary" href={`/projects/${project.id}/`} aria-label={`Read case study for ${project.data.title}`}>Read case study</a>
               </div>
               {project.data.demo && <Demo theme={project.data.theme} />}
             </div>
@@ -55,55 +67,73 @@ const stack = ['Kubernetes', 'OpenShift', ...new Set(projects.flatMap((p) => p.d
 
     <section class="shell section" id="education" aria-labelledby="education-title">
       <h2 id="education-title">Education</h2>
-      {profile.education.map((item) => (
-        <article class="school tilt">
-          <p class="meta">{item.period}</p>
-          <h3>{item.degree}</h3>
-          <p class="school-name">{item.school}</p>
-          {item.location && <p>{item.location}</p>}
-          {item.summary && <p>{item.summary}</p>}
-          {item.highlight && <p class="highlight">{item.highlight}</p>}
-          {item.link && <a class="button primary magnetic" href={item.link}>Read the thesis</a>}
-        </article>
-      ))}
+      <div class="education-grid">
+        {profile.education.map((item) => (
+          <article class="school">
+            <p class="meta">{item.period}</p>
+            <h3>{item.degree}</h3>
+            <p class="school-name">{item.school}</p>
+            {item.location && <p>{item.location}</p>}
+            {item.summary && <p>{item.summary}</p>}
+            {item.highlight && <p class="highlight">{item.highlight}</p>}
+            {item.link && <a class="button primary" href={item.link}>Read the thesis</a>}
+          </article>
+        ))}
+      </div>
     </section>
 
     {profile.awards.length > 0 && (
       <section class="shell section" id="awards" aria-labelledby="awards-title">
         <h2 id="awards-title">Awards</h2>
-        {profile.awards.map((award) => (
-          <article class="school">
-            {award.period && <p class="meta">{award.period}</p>}
-            <h3>{award.title}</h3>
-            {award.issuer && <p class="school-name">{award.issuer}</p>}
-            {award.distinction && <p class="highlight">{award.distinction}</p>}
-          </article>
-        ))}
+        <div class="trophy-shelf">
+          {profile.awards.map((award, index) => (
+            <details class="trophy" style={`--trophy:var(--${['sun', 'pink', 'mint'][index % 3]})`}>
+              <summary>
+                <span class="trophy-icon" aria-hidden="true">🏆</span>
+                <span>{award.title}</span>
+              </summary>
+              <div class="trophy-details">
+                {award.distinction && <strong>{award.distinction}</strong>}
+                {award.issuer && <span>{award.issuer}</span>}
+                {award.period && <span>{award.period}</span>}
+              </div>
+            </details>
+          ))}
+        </div>
       </section>
     )}
 
     {profile.certifications.length > 0 && (
       <section class="shell section" id="certifications" aria-labelledby="certifications-title">
         <h2 id="certifications-title">Certifications</h2>
-        {profile.certifications.map((certification) => (
-          <article class="school">
-            <p class="meta">{certification.period}</p>
-            <h3>{certification.title}</h3>
-            <p class="school-name">{certification.issuer}</p>
-          </article>
-        ))}
+        <div class="filter">
+          <label for="filter-issuer">Issuer</label>
+          <select id="filter-issuer" data-filter="issuer" aria-controls="certification-results">
+            <option value="">All issuers</option>
+            {issuers.map((issuer) => <option>{issuer}</option>)}
+          </select>
+        </div>
+        <p class="sr-only" role="status" data-filter-status></p>
+        <div class="certification-grid" id="certification-results">
+          {profile.certifications.map((certification) => (
+            <article class="certificate" data-filter-item={JSON.stringify([certification.issuer])}>
+              <p class="meta">{certification.period} · {certification.issuer}</p>
+              <h3>{certification.title}</h3>
+            </article>
+          ))}
+        </div>
       </section>
     )}
 
-    <section class="contact" id="contact" aria-labelledby="contact-title">
+    <section class="contact aurora" id="contact" aria-labelledby="contact-title">
       <div class="shell">
         <h2 id="contact-title">Let’s talk</h2>
         <p>Get in touch about software engineering roles or collaborations.</p>
         <div class="actions">
-          <a class="button primary magnetic" href={`mailto:${profile.email}`}>Email me</a>
-          <button class="button outline magnetic" type="button" data-copy={profile.email}>Copy email address</button>
-          <a class="button outline magnetic" href={profile.linkedin}>LinkedIn</a>
-          <a class="button outline magnetic" href={profile.github}>GitHub</a>
+          <a class="button primary" href={`mailto:${profile.email}`}>Email me</a>
+          <button class="button outline" type="button" data-copy={profile.email}>Copy email address</button>
+          <a class="button outline" href={profile.linkedin}>LinkedIn</a>
+          <a class="button outline" href={profile.github}>GitHub</a>
         </div>
       </div>
     </section>
