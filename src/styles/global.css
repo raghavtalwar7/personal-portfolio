@@ -240,28 +240,6 @@ button { cursor: pointer; }
 .reasons { margin: 0; padding-left: 20px; font-size: .9rem; min-height: 4.6em; }
 .demo-note a { text-decoration: underline; }
 .samples button { padding: 6px 13px; font-size: .85rem; }
-.experience { background: var(--inset); border-block: 1px solid var(--line); }
-.experience-grid { display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr); gap: clamp(24px, 6vw, 84px); }
-.experience-aside { position: sticky; top: 88px; align-self: start; }
-.experience-aside h2 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
-.text-link { display: inline-block; margin-top: 14px; text-decoration: underline; text-underline-offset: .24em; }
-.role-preview { margin-top: 25px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
-.role-preview [data-active-role] { font-weight: 750; margin-block: 6px 12px; }
-.experience-list { position: relative; list-style: none; display: grid; gap: 18px; margin: 0; padding: 0 0 0 24px; }
-.experience-list::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 4px;
-  width: 2px;
-  background: linear-gradient(var(--mint) var(--timeline-fill, 0%), var(--line) 0);
-}
-.experience-entry { position: relative; border: 1px solid var(--line); border-radius: 18px; padding: clamp(15px, 3vw, 28px); background: var(--surface); }
-.experience-entry::before { content: ''; position: absolute; top: 25px; left: -26px; width: 11px; height: 11px; border: 2px solid var(--mint); border-radius: 50%; background: var(--inset); }
-.experience-entry[data-active]::before { background: var(--mint); box-shadow: 0 0 16px var(--mint); }
-.experience-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 9px; color: var(--accent-text); font-weight: 750; }
-.experience-entry h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
-.experience-summary { margin-block: 12px; color: var(--muted); }
-
 .education-grid, .certification-grid, .trophy-shelf { display: grid; gap: 14px; }
 .education-grid, .certification-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .education-grid, .trophy-shelf { margin-top: 26px; }
@@ -379,9 +357,7 @@ button { cursor: pointer; }
   .dock nav { order: 2; flex: 1 0 100%; flex-wrap: wrap; }
   .dock a, .dock button { padding-inline: 5px; font-size: .75rem; }
   .dock .dock-theme { font-size: 1.1rem; }
-  .experience-grid, .trophy-shelf { grid-template-columns: minmax(0, 1fr); }
-  .experience-aside { position: static; }
-  .role-preview { display: none; }
+  .trophy-shelf { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 510px) {
   .education-grid, .certification-grid { grid-template-columns: minmax(0, 1fr); }

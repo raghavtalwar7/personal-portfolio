@@ -39,8 +39,8 @@ const home = document.querySelector<HTMLAnchorElement>('.dock-brand')!;
 if (!sectionLinks.length) home.removeAttribute('aria-current');
 const bar = document.querySelector<HTMLElement>('.progress')!;
 const timeline = document.querySelector<HTMLElement>('[data-timeline]');
-const roles = $$('[data-role]');
-const experienceList = timeline?.querySelector<HTMLElement>('.experience-list');
+const roles = $$('[data-experience-role]');
+const experienceList = timeline?.querySelector<HTMLElement>('[data-experience-list]');
 let activeRole: HTMLElement | undefined;
 let currentLink: HTMLAnchorElement | undefined;
 let lastScroll = scrollY;
@@ -91,9 +91,9 @@ function updateScroll() {
   nextRole.setAttribute('data-active', '');
   timeline.querySelector('[data-active-period]')!.textContent = nextRole.dataset.period!;
   timeline.querySelector('[data-active-role]')!.textContent = nextRole.dataset.title!;
-  const technologies: string[] = JSON.parse(nextRole.dataset.technologies!);
+  const technologies = $$('[data-technology]', nextRole);
   timeline.querySelector('[data-active-technologies]')!.replaceChildren(...technologies.map((technology) =>
-    Object.assign(document.createElement('li'), { textContent: technology })));
+    Object.assign(document.createElement('li'), { textContent: technology.dataset.technology })));
 }
 
 function queueScrollUpdate() {
