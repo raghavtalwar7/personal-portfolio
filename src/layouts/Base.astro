@@ -6,8 +6,9 @@ import '../styles/global.css';
 const { title, description } = Astro.props;
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const [{ data: profile }] = await getCollection('profile');
+const homeHref = Astro.url.pathname === '/' ? '#main' : '/';
 const commands = [
-  { label: 'Home', href: '/' },
+  { label: 'Home', href: homeHref },
   { label: 'Projects', href: '/#projects' },
   { label: 'Experience', href: '/#experience' },
   { label: 'Education', href: '/#education' },
@@ -44,7 +45,7 @@ const commands = [
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true"></div>
     <header class="dock">
-      <a class="dock-brand" href="/" aria-label="RT, Raghav Talwar home">RT</a>
+      <a class="dock-brand" href={homeHref} aria-label="RT, Raghav Talwar home">RT</a>
       <nav aria-label="Main navigation">
         <span class="dock-pill" aria-hidden="true"></span>
         {commands.filter(({ href }) => href.startsWith('/#')).map(({ label, href }) => (
