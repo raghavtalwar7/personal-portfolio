@@ -8,18 +8,28 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T & Element>(s)] as T[];
 
 /* Command palette */
+const dock = document.querySelector<HTMLElement>('.dock')!;
 const palette = document.querySelector<HTMLDialogElement>('.palette')!;
 const input = palette.querySelector('input')!;
 const items = $$<HTMLLIElement>('li', palette);
 let active = 0;
 const shown = () => items.filter((li) => !li.hidden);
-const mark = () => items.forEach((li) => li.classList.toggle('active', li === shown()[active]));
+const mark = () => {
+  const selected = shown()[active];
+  items.forEach((li) => li.classList.toggle('active', li === selected));
+  if (palette.open) selected?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+};
 const filter = () => {
   items.forEach((li) => (li.hidden = !li.textContent!.toLowerCase().includes(input.value.toLowerCase().trim())));
   active = 0;
   mark();
 };
-const open = () => { if (palette.open) return; input.value = ''; filter(); palette.showModal(); };
+const open = () => {
+  if (palette.open) return;
+  input.value = '';
+  palette.showModal();
+  filter();
+};
 $$('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
 addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.open ? palette.close() : open(); }
@@ -32,6 +42,17 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); shown()[active].querySelector('a')!.click(); }
 });
 palette.addEventListener('click', (e) => { if (e.target === palette || (e.target as Element).closest('a')) palette.close(); });
+
+// Clear the dock for tab stops while preserving fragment navigation to targets such as main.
+document.addEventListener('focusin', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || target.tabIndex < 0 || !target.matches(':focus-visible') || dock.contains(target) || palette.contains(target)) return;
+  const rect = target.getBoundingClientRect();
+  const dockRect = dock.getBoundingClientRect();
+  if (rect.bottom + 5 > dockRect.top && rect.top < dockRect.bottom && rect.right > dockRect.left && rect.left < dockRect.right) {
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+});
 
 /* Scroll progress */
 const bar = document.querySelector<HTMLElement>('.progress')!;
@@ -143,13 +164,28 @@ motion.add(motionAllowed, (context) => {
   };
 });
 
-/* Stage cards stack and recede as the next one arrives */
+/* Hold each card inside its own stage when it fits above the dock. */
 motion.add(`${motionAllowed} and (min-width: 900px) and (min-height: 760px)`, () => {
-  const stages = $$('.stage');
-  stages.slice(0, -1).forEach((card, i) => {
-    gsap.fromTo(card.firstElementChild, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.82)', ease: 'none', immediateRender: false,
-      scrollTrigger: { trigger: stages[i + 1], start: 'top 65%', end: 'top 110px', scrub: true } });
-  });
+  const cards = $$('.stage-card');
+  if (!cards.length) return;
+  const update = () => {
+    const dockTop = dock.getBoundingClientRect().top;
+    for (const card of cards) {
+      const stage = card.parentElement!;
+      const stickyTop = parseFloat(getComputedStyle(stage).getPropertyValue('--sticky-top'));
+      stage.toggleAttribute('data-sticky', stickyTop + card.offsetHeight + 12 <= dockTop);
+    }
+  };
+  const observer = new ResizeObserver(update);
+  cards.forEach((card) => observer.observe(card));
+  observer.observe(dock);
+  addEventListener('resize', update);
+  update();
+  return () => {
+    observer.disconnect();
+    removeEventListener('resize', update);
+    cards.forEach((card) => card.parentElement!.removeAttribute('data-sticky'));
+  };
 });
 
 /* Copy email */
