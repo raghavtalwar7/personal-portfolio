@@ -49,9 +49,14 @@ const profile = defineCollection({
     })).default([]),
     experience: z.array(z.object({
       organization: z.string(),
-      role: z.string(),
-      period: z.string(),
-      summary: z.string(),
+      roles: z.array(z.object({
+        role: z.string(),
+        period: z.string(),
+        summary: z.string(),
+        achievements: z.array(z.string()).min(3).max(6),
+        technologies: z.array(z.string()).default([]),
+        results: z.array(z.string()).default([]),
+      })).min(1),
     })),
   }),
 });
