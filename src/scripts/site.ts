@@ -43,10 +43,10 @@ input.addEventListener('keydown', (e) => {
 });
 palette.addEventListener('click', (e) => { if (e.target === palette || (e.target as Element).closest('a')) palette.close(); });
 
-// The fixed dock can cover an already visible control when Tab moves focus.
+// Clear the dock for tab stops while preserving fragment navigation to targets such as main.
 document.addEventListener('focusin', (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLElement) || !target.matches(':focus-visible') || dock.contains(target) || palette.contains(target)) return;
+  if (!(target instanceof HTMLElement) || target.tabIndex < 0 || !target.matches(':focus-visible') || dock.contains(target) || palette.contains(target)) return;
   const rect = target.getBoundingClientRect();
   const dockRect = dock.getBoundingClientRect();
   if (rect.bottom + 5 > dockRect.top && rect.top < dockRect.bottom && rect.right > dockRect.left && rect.left < dockRect.right) {
