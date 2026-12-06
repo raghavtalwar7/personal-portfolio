@@ -157,12 +157,19 @@ function updateThemeButton() {
   themeButton.textContent = light ? '☾' : '☀';
   document.querySelector('meta[name=theme-color]')!.setAttribute('content', light ? '#f6f5ff' : '#0b0e2a');
 }
-themeButton.addEventListener('click', () => {
+function toggleTheme() {
   const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem('portfolio-theme', theme); } catch {}
   updateThemeButton();
   document.dispatchEvent(new Event('portfolio-theme'));
+}
+themeButton.addEventListener('click', () => {
+  if (motion.matches && typeof document.startViewTransition === 'function') {
+    document.startViewTransition(toggleTheme);
+  } else {
+    toggleTheme();
+  }
 });
 updateThemeButton();
 

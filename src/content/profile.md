@@ -16,7 +16,7 @@ experience:
           - Troubleshoot infrastructure issues and help improve platform reliability.
           - Use automation and cloud-native technologies to support secure, scalable application deployments.
         technologies: [Kubernetes, OpenShift]
-      - role: Thesis Intern (MSc)
+      - role: Intern
         period: Nov 2025 – Sep 2026
         summary: I researched how breaking dependency updates affect Java software and investigated automated repair with large language models.
         achievements:
