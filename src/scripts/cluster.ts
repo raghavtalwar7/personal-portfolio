@@ -25,12 +25,15 @@ if (root) {
   function palette() {
     const css = getComputedStyle(document.documentElement);
     const color = (name: string) => css.getPropertyValue('--' + name).trim();
-    return {
+    const theme = {
       line: color('control-line'), text: color('text'), surface: color('surface'), raised: color('raised'), ink: color('ink'),
       pods: ['sun', 'pink', 'mint', 'violet', 'blue'].map(color),
     };
+    if ([theme.line, theme.text, theme.surface, theme.raised, theme.ink, ...theme.pods].every((value) => CSS.supports('color', value))) {
+      return theme;
+    }
   }
-  let colors = palette();
+  let cachedPalette: ReturnType<typeof palette>;
   const nodeBox = (node: number) => {
     const gap = 8;
     const w = (width - gap * 2) / 3;
@@ -91,6 +94,9 @@ if (root) {
   }
   function draw() {
     if (width < 100) return;
+    // Canvas ignores invalid color assignments and can otherwise keep its default black.
+    const colors = cachedPalette ??= palette();
+    if (!colors) return;
     ctx.clearRect(0, 0, width, height);
     ctx.font = '650 12px "Instrument Sans Variable", sans-serif';
     ctx.textAlign = 'center';
@@ -328,9 +334,17 @@ if (root) {
   });
   pause.addEventListener('click', () => setPaused(!paused));
   reduced.addEventListener('change', () => refresh());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else wake(); });
-  document.addEventListener('portfolio-theme', () => { colors = palette(); draw(); });
-  new ResizeObserver(() => {
+  function refreshPalette() {
+    cachedPalette = undefined;
+    refresh(false);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sleep();
+    else refreshPalette();
+  });
+  document.addEventListener('portfolio-theme', refreshPalette);
+  window.addEventListener('pageshow', refreshPalette);
+  function resizeCanvas() {
     const { width: w, height: h } = canvas.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio, 2);
     width = w;
@@ -339,7 +353,9 @@ if (root) {
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     refresh(true);
-  }).observe(canvas);
+  }
+  new ResizeObserver(resizeCanvas).observe(canvas);
+  canvas.addEventListener('contextrestored', resizeCanvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
